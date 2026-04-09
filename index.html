@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle Data Pump — Junior DBA Course</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f1117;--bg2:#181c27;--bg3:#1e2333;--bg4:#242840;
+    --border:#2e3450;--border2:#3d4468;
+    --text:#e2e6f3;--text2:#8b92b8;--text3:#5a6188;
+    --orange:#f5a623;--orange2:#d4891c;--orange-dim:#2a1f08;
+    --green:#4ec9a0;--green-dim:#0a2018;
+    --blue:#6ba3f5;--blue-dim:#0d1e3a;
+    --red:#f56b6b;--red-dim:#2a0f0f;
+    --purple:#b48fff;--purple-dim:#1a0f2e;
+    --teal:#3dd6f5;--teal-dim:#051f28;
+    --mono:'IBM Plex Mono',monospace;
+    --sans:'IBM Plex Sans',sans-serif;
+    --radius:8px;--radius-lg:12px;
+  }
+  body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.7}
+
+  /* HEADER */
+  .header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 2rem}
+  .header-top{display:flex;align-items:center;gap:1rem;padding:1.25rem 0}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-icon{width:40px;height:40px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:600;font-size:14px;color:#000;letter-spacing:-1px}
+  .logo-text h1{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-.3px}
+  .logo-text p{font-size:12px;color:var(--text3);font-family:var(--mono)}
+  .badge{background:var(--orange-dim);border:1px solid var(--orange2);color:var(--orange);font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;margin-left:auto}
+
+  /* NAV TABS */
+  .nav{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;padding-bottom:0}
+  .nav::-webkit-scrollbar{display:none}
+  .nav-btn{font-family:var(--sans);font-size:13px;color:var(--text3);background:none;border:none;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;white-space:nowrap;transition:all .2s;font-weight:400}
+  .nav-btn:hover{color:var(--text2);border-bottom-color:var(--border2)}
+  .nav-btn.active{color:var(--orange);border-bottom-color:var(--orange);font-weight:500}
+  .nav-group{display:flex;align-items:center;gap:0}
+  .nav-divider{width:1px;height:20px;background:var(--border);margin:0 4px;align-self:center}
+
+  /* MAIN */
+  .main{max-width:980px;margin:0 auto;padding:2rem 1.5rem}
+  .tab-content{display:none}
+  .tab-content.active{display:block}
+
+  /* SECTION STYLES */
+  h2{font-size:22px;font-weight:600;color:var(--text);margin-bottom:.5rem;letter-spacing:-.4px}
+  h3{font-size:16px;font-weight:500;color:var(--text);margin:1.5rem 0 .6rem}
+  h4{font-size:14px;font-weight:500;color:var(--orange);margin:1.2rem 0 .4rem;font-family:var(--mono);letter-spacing:.3px;text-transform:uppercase}
+  p{color:var(--text2);margin-bottom:.8rem;line-height:1.75}
+  .subtitle{font-size:14px;color:var(--text3);margin-bottom:1.5rem;font-family:var(--mono)}
+  .section-intro{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1.5rem}
+  .section-intro p{margin:0;font-size:14px}
+
+  /* CODE BLOCKS */
+  pre{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;overflow-x:auto;margin:1rem 0}
+  code{font-family:var(--mono);font-size:13px;color:#c5cfea}
+  pre code{color:#c5cfea;line-height:1.7}
+  .kw{color:var(--orange);font-weight:600}
+  .str{color:var(--green)}
+  .cmt{color:var(--text3);font-style:italic}
+  .param{color:var(--blue)}
+  .val{color:var(--purple)}
+  .inline-code{font-family:var(--mono);font-size:12px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--orange)}
+
+  /* CARDS */
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:1rem 0}
+  .card h3{margin-top:0;font-size:15px}
+  .card-icon{font-size:24px;margin-bottom:.6rem}
+  .card.orange{border-left:3px solid var(--orange)}
+  .card.green{border-left:3px solid var(--green)}
+  .card.blue{border-left:3px solid var(--blue)}
+  .card.purple{border-left:3px solid var(--purple)}
+  .card.red{border-left:3px solid var(--red)}
+  .card.teal{border-left:3px solid var(--teal)}
+
+  /* STEPS */
+  .steps{list-style:none;counter-reset:step-counter}
+  .steps li{counter-increment:step-counter;display:flex;gap:1rem;margin-bottom:1rem;align-items:flex-start}
+  .steps li::before{content:counter(step-counter);min-width:28px;height:28px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#000;margin-top:2px;flex-shrink:0}
+  .steps li .step-body{flex:1}
+  .steps li .step-body strong{display:block;color:var(--text);font-size:14px;margin-bottom:.2rem}
+  .steps li .step-body p{margin:0;font-size:13.5px}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:13.5px}
+  th{background:var(--bg3);color:var(--orange);font-family:var(--mono);font-size:12px;font-weight:600;text-align:left;padding:8px 12px;border:1px solid var(--border);letter-spacing:.5px}
+  td{padding:8px 12px;border:1px solid var(--border);color:var(--text2);vertical-align:top}
+  tr:hover td{background:var(--bg3)}
+
+  /* QUIZ */
+  .quiz-q{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1.25rem}
+  .quiz-q .q-num{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:.4rem}
+  .quiz-q .q-text{color:var(--text);font-weight:500;margin-bottom:.8rem;font-size:14.5px}
+  .quiz-opts{list-style:none}
+  .quiz-opts li{margin-bottom:.4rem}
+  .quiz-opts label{display:flex;align-items:flex-start;gap:.6rem;cursor:pointer;padding:6px 10px;border-radius:6px;border:1px solid var(--border);transition:all .15s;font-size:13.5px;color:var(--text2)}
+  .quiz-opts label:hover{background:var(--bg3);border-color:var(--border2)}
+  .quiz-opts input[type=radio]{accent-color:var(--orange);margin-top:3px;flex-shrink:0}
+  .quiz-feedback{display:none;margin-top:.8rem;padding:8px 12px;border-radius:6px;font-size:13px}
+  .quiz-feedback.correct{background:var(--green-dim);border:1px solid var(--green);color:var(--green)}
+  .quiz-feedback.wrong{background:var(--red-dim);border:1px solid var(--red);color:var(--red)}
+  .btn{font-family:var(--sans);padding:8px 18px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+  .btn-primary{background:var(--orange);color:#000}
+  .btn-primary:hover{background:var(--orange2)}
+  .btn-sm{padding:5px 12px;font-size:12px}
+  .btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+  .btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+  .quiz-actions{margin-top:1rem;display:flex;gap:.6rem;align-items:center}
+  .score-display{display:none;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center;margin-top:1rem}
+  .score-display .score-num{font-size:36px;font-weight:600;color:var(--orange);font-family:var(--mono)}
+  .score-display p{margin:.3rem 0 0;font-size:14px;color:var(--text2)}
+
+  /* LAB */
+  .lab-header{background:linear-gradient(135deg,var(--bg3),var(--bg2));border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem}
+  .lab-header .lab-num{font-family:var(--mono);font-size:11px;color:var(--orange);margin-bottom:.3rem;letter-spacing:.5px}
+  .lab-header h3{margin:0;color:var(--text);font-size:17px}
+  .lab-meta{display:flex;gap:1rem;margin-top:.6rem}
+  .lab-meta span{font-size:12px;font-family:var(--mono);color:var(--text3);display:flex;align-items:center;gap:4px}
+  .lab-meta .dot{width:6px;height:6px;border-radius:50%}
+  .dot-green{background:var(--green)}
+  .dot-orange{background:var(--orange)}
+  .dot-red{background:var(--red)}
+  .tip-box{background:var(--blue-dim);border:1px solid var(--blue);border-radius:var(--radius);padding:.8rem 1rem;margin:1rem 0;font-size:13.5px;color:var(--text2)}
+  .tip-box strong{color:var(--blue)}
+  .warn-box{background:var(--orange-dim);border:1px solid var(--orange2);border-radius:var(--radius);padding:.8rem 1rem;margin:1rem 0;font-size:13.5px;color:var(--text2)}
+  .warn-box strong{color:var(--orange)}
+  .danger-box{background:var(--red-dim);border:1px solid var(--red);border-radius:var(--radius);padding:.8rem 1rem;margin:1rem 0;font-size:13.5px;color:var(--text2)}
+  .danger-box strong{color:var(--red)}
+  .success-box{background:var(--green-dim);border:1px solid var(--green);border-radius:var(--radius);padding:.8rem 1rem;margin:1rem 0;font-size:13.5px;color:var(--text2)}
+  .success-box strong{color:var(--green)}
+
+  /* CHEATSHEET */
+  .cheat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:1.25rem}
+  .cheat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;break-inside:avoid}
+  .cheat-card h3{font-size:13px;font-family:var(--mono);color:var(--orange);text-transform:uppercase;letter-spacing:.6px;margin-bottom:.8rem;border-bottom:1px solid var(--border);padding-bottom:.5rem}
+  .cheat-row{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .8rem;font-size:12.5px;margin-bottom:.3rem}
+  .cheat-key{font-family:var(--mono);color:var(--blue)}
+  .cheat-val{color:var(--text2)}
+  .cheat-pre{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.6rem .8rem;font-family:var(--mono);font-size:12px;color:#c5cfea;margin:.4rem 0}
+
+  /* PROGRESS BAR */
+  .progress-bar{height:4px;background:var(--border);border-radius:2px;margin:1rem 0}
+  .progress-fill{height:100%;border-radius:2px;background:var(--orange);transition:width .5s}
+
+  /* SCENARIO */
+  .scenario{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.5rem}
+  .scenario-header{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+  .scenario-badge{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:4px;font-weight:600}
+  .scenario-badge.real{background:var(--orange-dim);color:var(--orange);border:1px solid var(--orange2)}
+  .scenario-badge.hard{background:var(--red-dim);color:var(--red);border:1px solid var(--red)}
+  .scenario-badge.medium{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue)}
+  .scenario-badge.easy{background:var(--green-dim);color:var(--green);border:1px solid var(--green)}
+
+  /* OVERVIEW HERO */
+  .hero{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:0;right:0;width:300px;height:100%;background:radial-gradient(ellipse at top right,rgba(245,166,35,.07),transparent);pointer-events:none}
+  .hero h2{font-size:26px;margin-bottom:.4rem}
+  .hero p{font-size:15px;max-width:600px}
+  .stat-row{display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap}
+  .stat{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:.7rem 1rem;min-width:100px}
+  .stat .num{font-size:22px;font-weight:600;color:var(--orange);font-family:var(--mono)}
+  .stat .lbl{font-size:11px;color:var(--text3);font-family:var(--mono)}
+  .module-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin:1rem 0}
+  .mod-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1rem;display:flex;align-items:center;gap:.8rem;cursor:pointer;transition:all .15s}
+  .mod-item:hover{border-color:var(--orange);background:var(--bg3)}
+  .mod-num{font-family:var(--mono);font-size:12px;color:var(--text3);min-width:28px}
+  .mod-title{font-size:13.5px;color:var(--text2);font-weight:400}
+  .mod-item:hover .mod-title{color:var(--orange)}
+  .pill{display:inline-block;font-size:11px;font-family:var(--mono);padding:2px 8px;border-radius:10px;margin-right:4px}
+  .pill-orange{background:var(--orange-dim);color:var(--orange)}
+  .pill-blue{background:var(--blue-dim);color:var(--blue)}
+  .pill-green{background:var(--green-dim);color:var(--green)}
+  .pill-purple{background:var(--purple-dim);color:var(--purple)}
+
+  /* ASSESSMENT */
+  .assess-intro{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem;text-align:center}
+  .assess-intro h3{font-size:20px;margin-bottom:.4rem}
+  .assess-info{display:flex;justify-content:center;gap:2rem;margin-top:1rem;flex-wrap:wrap}
+  .assess-info span{font-family:var(--mono);font-size:12px;color:var(--text3)}
+  .assess-info strong{color:var(--orange)}
+
+  @media(max-width:640px){
+    .main{padding:1.25rem 1rem}
+    .cheat-grid{grid-template-columns:1fr}
+    .stat-row{gap:.6rem}
+    .card-grid{grid-template-columns:1fr}
+    .module-list{grid-template-columns:1fr}
+    h2{font-size:19px}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-icon">DP</div>
+      <div class="logo-text">
+        <h1>Oracle Data Pump</h1>
+        <p>Junior DBA Training Course</p>
+      </div>
+    </div>
+    <div class="badge">v19c / 21c</div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('overview',this)">Overview</button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn" onclick="showTab('m1',this)">M1 · Architecture</button>
+    <button class="nav-btn" onclick="showTab('m2',this)">M2 · Exports</button>
+    <button class="nav-btn" onclick="showTab('m3',this)">M3 · Imports</button>
+    <button class="nav-btn" onclick="showTab('m4',this)">M4 · TTS</button>
+    <button class="nav-btn" onclick="showTab('m5',this)">M5 · Advanced</button>
+    <button class="nav-btn" onclick="showTab('m6',this)">M6 · Monitoring</button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn" onclick="showTab('labs',this)">Labs</button>
+    <button class="nav-btn" onclick="showTab('scenarios',this)">Scenarios</button>
+    <button class="nav-btn" onclick="showTab('quizzes',this)">Quizzes</button>
+    <button class="nav-btn" onclick="showTab('assessment',this)">Assessment</button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn" onclick="showTab('cheatsheet',this)">Cheatsheet</button>
+  </nav>
+</div>
+
+<div class="main">
+
+<!-- ======================== OVERVIEW ======================== -->
+<div id="tab-overview" class="tab-content active">
+  <div class="hero">
+    <div class="subtitle">COURSE INTRODUCTION</div>
+    <h2>Oracle Data Pump — Complete Guide</h2>
+    <p>Master Oracle's enterprise-grade data movement utility from day one. This course covers everything a junior DBA needs to confidently run exports, imports, and transportable tablespace operations in production.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="num">6</div><div class="lbl">Modules</div></div>
+      <div class="stat"><div class="num">6</div><div class="lbl">Labs</div></div>
+      <div class="stat"><div class="num">40+</div><div class="lbl">Quiz Qs</div></div>
+      <div class="stat"><div class="num">8</div><div class="lbl">Scenarios</div></div>
+      <div class="stat"><div class="num">1</div><div class="lbl">Cheatsheet</div></div>
+    </div>
+  </div>
+
+  <h3>What You'll Learn</h3>
+  <div class="card-grid">
+    <div class="card orange"><h3>Export Strategies</h3><p>Full DB, schema, table, tablespace-level exports with compression and encryption.</p></div>
+    <div class="card blue"><h3>Import & Remap</h3><p>Flexible imports including schema remap, tablespace remap, and partial imports.</p></div>
+    <div class="card green"><h3>Transportable Tablespaces</h3><p>Move data between databases fast — cross-platform and same-platform TTS.</p></div>
+    <div class="card purple"><h3>Job Management</h3><p>Monitor, pause, resume, and kill Data Pump jobs like a pro.</p></div>
+  </div>
+
+  <h3>Course Modules</h3>
+  <div class="module-list">
+    <div class="mod-item" onclick="showTab('m1',null)"><span class="mod-num">01</span><span class="mod-title">Architecture &amp; Components</span></div>
+    <div class="mod-item" onclick="showTab('m2',null)"><span class="mod-num">02</span><span class="mod-title">Export Types (expdp)</span></div>
+    <div class="mod-item" onclick="showTab('m3',null)"><span class="mod-num">03</span><span class="mod-title">Import Types (impdp)</span></div>
+    <div class="mod-item" onclick="showTab('m4',null)"><span class="mod-num">04</span><span class="mod-title">Transportable Tablespaces</span></div>
+    <div class="mod-item" onclick="showTab('m5',null)"><span class="mod-num">05</span><span class="mod-title">Advanced Options</span></div>
+    <div class="mod-item" onclick="showTab('m6',null)"><span class="mod-num">06</span><span class="mod-title">Monitoring &amp; Job Control</span></div>
+    <div class="mod-item" onclick="showTab('labs',null)"><span class="mod-num">LAB</span><span class="mod-title">Hands-On Labs (6)</span></div>
+    <div class="mod-item" onclick="showTab('scenarios',null)"><span class="mod-num">SCN</span><span class="mod-title">Real-World Scenarios</span></div>
+    <div class="mod-item" onclick="showTab('quizzes',null)"><span class="mod-num">QZ</span><span class="mod-title">Module Quizzes</span></div>
+    <div class="mod-item" onclick="showTab('assessment',null)"><span class="mod-num">FNL</span><span class="mod-title">Final Assessment</span></div>
+    <div class="mod-item" onclick="showTab('cheatsheet',null)"><span class="mod-num">REF</span><span class="mod-title">Quick Reference Cheatsheet</span></div>
+  </div>
+
+  <div class="tip-box" style="margin-top:1.5rem">
+    <strong>Prerequisites:</strong> Basic Oracle SQL knowledge, ability to connect to the database as SYSDBA or a DBA-privileged user, and access to an Oracle 12c or later environment. All labs assume Oracle 19c unless noted.
+  </div>
+  <div class="warn-box">
+    <strong>Safety Rule #1:</strong> Never run a full export or import on production without confirming storage space, getting change approval, and testing on a lower environment first.
+  </div>
+</div>
+
+<!-- ======================== MODULE 1 ======================== -->
+<div id="tab-m1" class="tab-content">
+  <div class="subtitle">MODULE 01</div>
+  <h2>Architecture &amp; Components</h2>
+  <div class="section-intro"><p>Data Pump is Oracle's server-side bulk data movement framework. Unlike the legacy <span class="inline-code">exp/imp</span> utilities, Data Pump runs inside the database engine — giving you parallel execution, restartability, and fine-grained filtering.</p></div>
+
+  <h3>Data Pump vs Legacy exp/imp</h3>
+  <table>
+    <tr><th>Feature</th><th>Legacy exp/imp</th><th>Data Pump (expdp/impdp)</th></tr>
+    <tr><td>Execution location</td><td>Client-side process</td><td>Server-side (inside Oracle)</td></tr>
+    <tr><td>Speed</td><td>Slow (single-stream)</td><td>Fast (parallel workers)</td></tr>
+    <tr><td>Restartable</td><td>No</td><td>Yes (job-based)</td></tr>
+    <tr><td>Output location</td><td>Client filesystem</td><td>Server directory object only</td></tr>
+    <tr><td>Interactive mode</td><td>No</td><td>Yes (attach/detach)</td></tr>
+    <tr><td>Compression</td><td>No</td><td>Yes (requires option)</td></tr>
+    <tr><td>Encryption</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Network mode</td><td>No</td><td>Yes (NETWORK_LINK)</td></tr>
+  </table>
+
+  <h3>Core Components</h3>
+  <div class="card-grid">
+    <div class="card orange">
+      <h4>expdp</h4>
+      <h3>Export Utility</h3>
+      <p>Command-line client that initiates export jobs. Connects to Oracle and submits the job to the server-side engine.</p>
+    </div>
+    <div class="card blue">
+      <h4>impdp</h4>
+      <h3>Import Utility</h3>
+      <p>Command-line client that initiates import jobs. Can read from dumpfiles or directly from a source DB via NETWORK_LINK.</p>
+    </div>
+    <div class="card green">
+      <h4>DBMS_DATAPUMP</h4>
+      <h3>PL/SQL API</h3>
+      <p>The underlying package powering both utilities. You can call it directly for custom automation and scripting.</p>
+    </div>
+    <div class="card purple">
+      <h4>Master Table</h4>
+      <h3>Job State Table</h3>
+      <p>A temporary table created in the schema owning the job. Tracks all objects being exported/imported. Dropped on success.</p>
+    </div>
+  </div>
+
+  <h3>Directory Objects — The Key Concept</h3>
+  <p>Data Pump writes all dump files and log files to <strong>Oracle Directory Objects</strong> — not raw OS paths. You must create a directory object pointing to a server-side filesystem location before running any job.</p>
+
+  <pre><code><span class="cmt">-- Step 1: Create OS directory (as OS user oracle)</span>
+mkdir -p /oracle/datapump/dumps
+
+<span class="cmt">-- Step 2: Create Oracle Directory Object (as SYSDBA or DBA)</span>
+<span class="kw">CREATE OR REPLACE DIRECTORY</span> dp_dir <span class="kw">AS</span> <span class="str">'/oracle/datapump/dumps'</span>;
+
+<span class="cmt">-- Step 3: Grant access to the user running the job</span>
+<span class="kw">GRANT</span> READ, WRITE <span class="kw">ON DIRECTORY</span> dp_dir <span class="kw">TO</span> datapump_user;
+
+<span class="cmt">-- Verify directories</span>
+<span class="kw">SELECT</span> directory_name, directory_path <span class="kw">FROM</span> dba_directories;
+</code></pre>
+
+  <div class="danger-box"><strong>Critical:</strong> The OS directory must exist with write permissions for the oracle OS user BEFORE you create the Oracle directory object. Oracle will not create the folder for you.</div>
+
+  <h3>Required Privileges</h3>
+  <table>
+    <tr><th>Privilege</th><th>What it allows</th></tr>
+    <tr><td><span class="inline-code">EXP_FULL_DATABASE</span></td><td>Export any schema, the full database, or tablespaces</td></tr>
+    <tr><td><span class="inline-code">IMP_FULL_DATABASE</span></td><td>Import into any schema, full database restores</td></tr>
+    <tr><td><span class="inline-code">READ, WRITE ON DIRECTORY</span></td><td>Read/write dumpfiles in a specific directory object</td></tr>
+    <tr><td><span class="inline-code">DATAPUMP_EXP_FULL_DATABASE</span></td><td>Oracle 12c+ equivalent of EXP_FULL_DATABASE</td></tr>
+  </table>
+
+  <pre><code><span class="cmt">-- Grant DBA user full Data Pump privileges</span>
+<span class="kw">GRANT</span> EXP_FULL_DATABASE <span class="kw">TO</span> jr_dba;
+<span class="kw">GRANT</span> IMP_FULL_DATABASE <span class="kw">TO</span> jr_dba;
+<span class="kw">GRANT</span> READ, WRITE <span class="kw">ON DIRECTORY</span> dp_dir <span class="kw">TO</span> jr_dba;
+</code></pre>
+
+  <h3>How a Data Pump Job Works (Internally)</h3>
+  <ol class="steps">
+    <li><div class="step-body"><strong>Client submits job</strong><p>expdp/impdp connects to Oracle and calls DBMS_DATAPUMP to create the job.</p></div></li>
+    <li><div class="step-body"><strong>Master table created</strong><p>Oracle creates a master table in the job owner's schema to track all objects.</p></div></li>
+    <li><div class="step-body"><strong>Worker processes spawn</strong><p>Shadow processes (DW, DM) start on the server side to perform parallel work.</p></div></li>
+    <li><div class="step-body"><strong>Data written to dump files</strong><p>Workers write data in Oracle's proprietary binary format to the directory object.</p></div></li>
+    <li><div class="step-body"><strong>Log file written</strong><p>A human-readable log is written to the directory object during the entire operation.</p></div></li>
+    <li><div class="step-body"><strong>Master table dropped on success</strong><p>When the job completes cleanly, the master table is dropped and the job disappears from DBA_DATAPUMP_JOBS.</p></div></li>
+  </ol>
+
+  <h3>Parameter Files (parfiles)</h3>
+  <p>For complex jobs, store parameters in a text file instead of typing everything on the command line:</p>
+  <pre><code><span class="cmt"># File: /home/oracle/full_exp.par</span>
+<span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span>
+<span class="param">DUMPFILE</span>=<span class="val">full_%U.dmp</span>
+<span class="param">LOGFILE</span>=<span class="val">full_exp.log</span>
+<span class="param">FULL</span>=<span class="val">Y</span>
+<span class="param">PARALLEL</span>=<span class="val">4</span>
+<span class="param">COMPRESSION</span>=<span class="val">ALL</span>
+
+<span class="cmt"># Run using the parfile</span>
+expdp <span class="str">system/password</span> <span class="param">PARFILE</span>=<span class="val">/home/oracle/full_exp.par</span>
+</code></pre>
+</div>
+
+<!-- ======================== MODULE 2 ======================== -->
+<div id="tab-m2" class="tab-content">
+  <div class="subtitle">MODULE 02</div>
+  <h2>Export Types (expdp)</h2>
+  <div class="section-intro"><p>Oracle Data Pump supports five export modes. Choosing the right mode determines what gets exported and how you can later import it. Always match the export mode to your recovery or migration objective.</p></div>
+
+  <h3>The Five Export Modes</h3>
+  <div class="card-grid">
+    <div class="card orange"><h4>FULL=Y</h4><h3>Full Database Export</h3><p>Exports the entire database — all schemas, objects, data, and system metadata. Used for DR backups and full migrations.</p></div>
+    <div class="card blue"><h4>SCHEMAS=</h4><h3>Schema Export</h3><p>Exports one or more complete schemas. The most common mode for application migrations and schema-level backups.</p></div>
+    <div class="card green"><h4>TABLES=</h4><h3>Table Export</h3><p>Exports specific tables (and their indexes, constraints). Useful for targeted backups before data changes.</p></div>
+    <div class="card purple"><h4>TABLESPACES=</h4><h3>Tablespace Export</h3><p>Exports all objects residing in specified tablespaces. Used as an alternative to TTS for cross-DB moves.</p></div>
+    <div class="card teal"><h4>TRANSPORT_TABLESPACES=</h4><h3>Transportable Tablespace</h3><p>Exports only the metadata for tablespaces — datafiles are moved separately. Fastest way to move large datasets.</p></div>
+  </div>
+
+  <h4>1. Full Database Export</h4>
+  <pre><code><span class="cmt">-- Basic full export</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">FULL</span>=<span class="val">Y</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">fulldb_%U.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">fulldb_exp.log</span> \
+  <span class="param">PARALLEL</span>=<span class="val">4</span>
+
+<span class="cmt">-- Full export with compression and encryption</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">FULL</span>=<span class="val">Y</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">fulldb_%U.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">fulldb_exp.log</span> \
+  <span class="param">PARALLEL</span>=<span class="val">4</span> \
+  <span class="param">COMPRESSION</span>=<span class="val">ALL</span> \
+  <span class="param">ENCRYPTION</span>=<span class="val">ALL</span> \
+  <span class="param">ENCRYPTION_PASSWORD</span>=<span class="val">MyS3cur3Pass</span>
+</code></pre>
+  <div class="warn-box"><strong>Note:</strong> The <span class="inline-code">%U</span> in dumpfile names creates multiple numbered files (01, 02...). This is required when using PARALLEL and recommended for all large exports to avoid single giant files.</div>
+
+  <h4>2. Schema Export</h4>
+  <pre><code><span class="cmt">-- Single schema</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_schema.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_exp.log</span>
+
+<span class="cmt">-- Multiple schemas</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR,FINANCE,APPS</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">multi_schema_%U.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">multi_exp.log</span>
+
+<span class="cmt">-- Schema export — metadata only (no data, just DDL structure)</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">CONTENT</span>=<span class="val">METADATA_ONLY</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_ddl.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_ddl.log</span>
+</code></pre>
+
+  <h4>3. Table Export</h4>
+  <pre><code><span class="cmt">-- Export specific tables from a schema</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">TABLES</span>=<span class="val">HR.EMPLOYEES,HR.DEPARTMENTS</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">emp_dept.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">emp_dept.log</span>
+
+<span class="cmt">-- Export table with a WHERE filter (QUERY parameter)</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">TABLES</span>=<span class="val">HR.EMPLOYEES</span> \
+  <span class="param">QUERY</span>=<span class="val">HR.EMPLOYEES:"WHERE department_id = 10"</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">emp_dept10.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">emp_dept10.log</span>
+
+<span class="cmt">-- Data only export (no DDL)</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">TABLES</span>=<span class="val">HR.EMPLOYEES</span> \
+  <span class="param">CONTENT</span>=<span class="val">DATA_ONLY</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">emp_data.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">emp_data.log</span>
+</code></pre>
+
+  <h4>4. Tablespace Export</h4>
+  <pre><code><span class="cmt">-- Export all objects in specified tablespaces</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">TABLESPACES</span>=<span class="val">USERS,INDX</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">ts_users.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">ts_users.log</span>
+</code></pre>
+
+  <h3>Content Parameter Options</h3>
+  <table>
+    <tr><th>CONTENT=</th><th>Exports</th><th>Common Use Case</th></tr>
+    <tr><td><span class="inline-code">ALL</span> (default)</td><td>Data + metadata (DDL)</td><td>Standard backup/migration</td></tr>
+    <tr><td><span class="inline-code">DATA_ONLY</span></td><td>Row data only, no DDL</td><td>Refreshing data in existing tables</td></tr>
+    <tr><td><span class="inline-code">METADATA_ONLY</span></td><td>DDL only, no rows</td><td>Cloning schema structure, code deployments</td></tr>
+  </table>
+
+  <h3>Include &amp; Exclude Filtering</h3>
+  <pre><code><span class="cmt">-- Export a schema but EXCLUDE all indexes and constraints</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">EXCLUDE</span>=<span class="val">INDEX,CONSTRAINT</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_noindex.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_noindex.log</span>
+
+<span class="cmt">-- Export ONLY tables matching a name pattern</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">INCLUDE</span>=<span class="val">TABLE:"LIKE 'EMP%'"</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_emp_tables.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_emp.log</span>
+
+<span class="cmt">-- Exclude a specific table by name</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">EXCLUDE</span>=<span class="val">TABLE:"= 'AUDIT_LOG'"</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_noaudit.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_noaudit.log</span>
+</code></pre>
+
+  <h3>Estimate Export Size Before Running</h3>
+  <pre><code><span class="cmt">-- Estimate without actually exporting (ESTIMATE_ONLY)</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">ESTIMATE_ONLY</span>=<span class="val">Y</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">LOGFILE</span>=<span class="val">estimate.log</span>
+</code></pre>
+  <div class="tip-box"><strong>Tip:</strong> Always run <span class="inline-code">ESTIMATE_ONLY=Y</span> first on large databases to make sure you have enough disk space before starting a real export.</div>
+</div>
+
+<!-- ======================== MODULE 3 ======================== -->
+<div id="tab-m3" class="tab-content">
+  <div class="subtitle">MODULE 03</div>
+  <h2>Import Types (impdp)</h2>
+  <div class="section-intro"><p>Imports are more complex than exports — you often need to remap schemas, tablespaces, or table names when moving data between environments. Master the remap parameters — they will save you countless hours.</p></div>
+
+  <h3>Import Modes</h3>
+  <table>
+    <tr><th>Mode</th><th>Parameter</th><th>Requires dump from</th></tr>
+    <tr><td>Full</td><td><span class="inline-code">FULL=Y</span></td><td>Full export</td></tr>
+    <tr><td>Schema</td><td><span class="inline-code">SCHEMAS=</span></td><td>Full or schema export</td></tr>
+    <tr><td>Table</td><td><span class="inline-code">TABLES=</span></td><td>Full, schema, or table export</td></tr>
+    <tr><td>Tablespace</td><td><span class="inline-code">TABLESPACES=</span></td><td>Full or tablespace export</td></tr>
+    <tr><td>Transport TTS</td><td><span class="inline-code">TRANSPORT_DATAFILES=</span></td><td>TTS export</td></tr>
+  </table>
+
+  <h4>Basic Schema Import</h4>
+  <pre><code><span class="cmt">-- Import a schema into the same schema name</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_schema.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_imp.log</span>
+</code></pre>
+
+  <h4>REMAP_SCHEMA — Rename Schema on Import</h4>
+  <p>This is one of the most frequently used import features — move a schema from source to a different name in the target:</p>
+  <pre><code><span class="cmt">-- Import HR schema from prod dump but load it as HR_TEST in this DB</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">REMAP_SCHEMA</span>=<span class="val">HR:HR_TEST</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_schema.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_remap.log</span>
+
+<span class="cmt">-- Multiple remaps in one job</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">FULL</span>=<span class="val">Y</span> \
+  <span class="param">REMAP_SCHEMA</span>=<span class="val">HR:HR_DEV,FINANCE:FINANCE_DEV</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">fulldb.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">full_imp.log</span>
+</code></pre>
+
+  <h4>REMAP_TABLESPACE — Move Objects to Different Tablespace</h4>
+  <pre><code><span class="cmt">-- Import objects from USERS tablespace into DATA tablespace</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">REMAP_TABLESPACE</span>=<span class="val">USERS:DATA</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_schema.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_imp.log</span>
+
+<span class="cmt">-- Combine both remaps at once</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">REMAP_SCHEMA</span>=<span class="val">HR:HR_TEST</span> \
+  <span class="param">REMAP_TABLESPACE</span>=<span class="val">USERS:TEST_DATA</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_schema.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_imp.log</span>
+</code></pre>
+
+  <h4>REMAP_TABLE — Rename Table on Import</h4>
+  <pre><code><span class="cmt">-- Import EMPLOYEES table but call it EMPLOYEES_BACKUP</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">TABLES</span>=<span class="val">HR.EMPLOYEES</span> \
+  <span class="param">REMAP_TABLE</span>=<span class="val">HR.EMPLOYEES:EMPLOYEES_BACKUP</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_schema.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_imp.log</span>
+</code></pre>
+
+  <h4>TABLE_EXISTS_ACTION — Handling Existing Tables</h4>
+  <table>
+    <tr><th>Value</th><th>Behavior</th><th>Use When</th></tr>
+    <tr><td><span class="inline-code">SKIP</span> (default)</td><td>Skip the table entirely</td><td>Don't overwrite existing data</td></tr>
+    <tr><td><span class="inline-code">APPEND</span></td><td>Add rows to existing table</td><td>Incremental loads, merging data</td></tr>
+    <tr><td><span class="inline-code">TRUNCATE</span></td><td>Truncate then insert</td><td>Full refresh of existing table</td></tr>
+    <tr><td><span class="inline-code">REPLACE</span></td><td>Drop, recreate, then insert</td><td>Need to reset structure + data</td></tr>
+  </table>
+  <pre><code>impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">TABLES</span>=<span class="val">HR.EMPLOYEES</span> \
+  <span class="param">TABLE_EXISTS_ACTION</span>=<span class="val">APPEND</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_schema.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_imp.log</span>
+</code></pre>
+
+  <h4>SQLFILE — Generate DDL Without Importing</h4>
+  <pre><code><span class="cmt">-- See what SQL would run WITHOUT actually importing</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">SQLFILE</span>=<span class="val">DP_DIR:hr_ddl_preview.sql</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_schema.dmp</span>
+</code></pre>
+  <div class="tip-box"><strong>Pro Tip:</strong> Use SQLFILE to review exactly what DDL will be executed before running a real import. Great for audits and debugging import failures.</div>
+
+  <h4>Network Mode Import (No Dumpfile)</h4>
+  <pre><code><span class="cmt">-- Import directly from a source database (no dumpfile needed)</span>
+<span class="cmt">-- First, create a database link</span>
+<span class="kw">CREATE DATABASE LINK</span> prod_link
+  <span class="kw">CONNECT TO</span> system <span class="kw">IDENTIFIED BY</span> password
+  <span class="kw">USING</span> <span class="str">'PROD_DB'</span>;
+
+<span class="cmt">-- Then use NETWORK_LINK in impdp</span>
+impdp <span class="str">system/password@TARGET_DB</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">NETWORK_LINK</span>=<span class="val">PROD_LINK</span> \
+  <span class="param">REMAP_SCHEMA</span>=<span class="val">HR:HR_TEST</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_network_imp.log</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span>
+</code></pre>
+  <div class="warn-box"><strong>Network Mode Note:</strong> NETWORK_LINK imports require no DUMPFILE parameter. Data flows directly over the database link. This avoids intermediate storage but can be slower than dumpfile-based imports for large datasets.</div>
+</div>
+
+<!-- ======================== MODULE 4 ======================== -->
+<div id="tab-m4" class="tab-content">
+  <div class="subtitle">MODULE 04</div>
+  <h2>Transportable Tablespaces (TTS)</h2>
+  <div class="section-intro"><p>Transportable Tablespaces let you move an entire tablespace — including its datafiles — between Oracle databases in minimal time. Instead of exporting and re-inserting millions of rows, you copy the datafiles directly and only export the metadata.</p></div>
+
+  <div class="card-grid">
+    <div class="card green"><h4>Traditional Export/Import</h4><h3>Hours for large data</h3><p>Unloads data to dump file, copies file, then re-inserts all rows. Speed is limited by row processing.</p></div>
+    <div class="card orange"><h4>Transportable Tablespaces</h4><h3>Minutes for the same data</h3><p>Copies datafiles directly at the OS level. Only metadata is in the dump file. Near-instant for multi-TB tablespaces.</p></div>
+  </div>
+
+  <h3>TTS Requirements</h3>
+  <ul style="list-style:none;padding:0">
+    <li style="padding:6px 0;border-bottom:1px solid var(--border);color:var(--text2);font-size:14px">✓ &nbsp;Source and target must have the <strong>same database block size</strong> (DB_BLOCK_SIZE)</li>
+    <li style="padding:6px 0;border-bottom:1px solid var(--border);color:var(--text2);font-size:14px">✓ &nbsp;Tablespace must be <strong>self-contained</strong> (no objects depend on other tablespaces not being transported)</li>
+    <li style="padding:6px 0;border-bottom:1px solid var(--border);color:var(--text2);font-size:14px">✓ &nbsp;Target platform must be <strong>compatible</strong> (same or cross-endian with RMAN conversion)</li>
+    <li style="padding:6px 0;border-bottom:1px solid var(--border);color:var(--text2);font-size:14px">✓ &nbsp;Tablespace name must <strong>not already exist</strong> in target (unless using REMAP_TABLESPACE)</li>
+    <li style="padding:6px 0;color:var(--text2);font-size:14px">✓ &nbsp;Requires <span class="inline-code">EXP_FULL_DATABASE</span> and <span class="inline-code">IMP_FULL_DATABASE</span> privileges</li>
+  </ul>
+
+  <h3>Step-by-Step: Classic TTS</h3>
+  <ol class="steps">
+    <li><div class="step-body"><strong>Check self-containment</strong>
+      <p>Verify no objects in the tablespace depend on objects outside it.</p>
+      <pre><code><span class="kw">EXECUTE</span> DBMS_TTS.TRANSPORT_SET_CHECK(<span class="str">'SALES_DATA'</span>, TRUE);
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> TRANSPORT_SET_VIOLATIONS;</code></pre>
+    </div></li>
+    <li><div class="step-body"><strong>Set tablespace READ ONLY</strong>
+      <p>Freeze the tablespace so no changes occur during the transport.</p>
+      <pre><code><span class="kw">ALTER TABLESPACE</span> SALES_DATA <span class="kw">READ ONLY</span>;</code></pre>
+    </div></li>
+    <li><div class="step-body"><strong>Export the metadata</strong>
+      <pre><code>expdp <span class="str">system/password@SOURCE</span> \
+  <span class="param">TRANSPORT_TABLESPACES</span>=<span class="val">SALES_DATA</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">sales_tts.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">sales_tts_exp.log</span></code></pre>
+    </div></li>
+    <li><div class="step-body"><strong>Copy datafiles to target server</strong>
+      <p>Use scp, rsync, or shared storage. The dump file AND all datafiles must reach the target.</p>
+      <pre><code><span class="cmt"># Find the datafiles</span>
+<span class="kw">SELECT</span> file_name <span class="kw">FROM</span> dba_data_files <span class="kw">WHERE</span> tablespace_name=<span class="str">'SALES_DATA'</span>;
+
+<span class="cmt"># Copy files to target (OS level)</span>
+scp /oradata/ORCL/sales_data01.dbf oracle@targetdb:/oradata/TARGET/</code></pre>
+    </div></li>
+    <li><div class="step-body"><strong>Import metadata on target</strong>
+      <pre><code>impdp <span class="str">system/password@TARGET</span> \
+  <span class="param">TRANSPORT_DATAFILES</span>=<span class="val">'/oradata/TARGET/sales_data01.dbf'</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">sales_tts.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">sales_tts_imp.log</span></code></pre>
+    </div></li>
+    <li><div class="step-body"><strong>Set source tablespace READ WRITE (after confirming success)</strong>
+      <pre><code><span class="kw">ALTER TABLESPACE</span> SALES_DATA <span class="kw">READ WRITE</span>;</code></pre>
+    </div></li>
+  </ol>
+
+  <h3>Full Transportable Export/Import (Oracle 12c+)</h3>
+  <p>Full Transportable is the easiest way to move an entire database across platforms. It combines the speed of TTS for large tablespaces with Data Pump export for system metadata:</p>
+  <pre><code><span class="cmt">-- On SOURCE: Full Transportable Export</span>
+expdp <span class="str">system/password@SOURCE</span> \
+  <span class="param">FULL</span>=<span class="val">Y</span> \
+  <span class="param">TRANSPORTABLE</span>=<span class="val">ALWAYS</span> \
+  <span class="param">VERSION</span>=<span class="val">12</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">full_tts_%U.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">full_tts.log</span>
+
+<span class="cmt">-- Copy all datafiles + dumpfile to target</span>
+<span class="cmt">-- Then on TARGET: Full Transportable Import</span>
+impdp <span class="str">system/password@TARGET</span> \
+  <span class="param">FULL</span>=<span class="val">Y</span> \
+  <span class="param">TRANSPORT_DATAFILES</span>=<span class="val">'/oradata/TARGET/system01.dbf','/oradata/TARGET/users01.dbf'</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">full_tts_%U.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">full_tts_imp.log</span>
+</code></pre>
+
+  <h3>Cross-Platform TTS (Different OS)</h3>
+  <p>When moving between platforms (e.g., Solaris → Linux), you must convert datafile endianness using RMAN:</p>
+  <pre><code><span class="cmt">-- Check platform endian format compatibility</span>
+<span class="kw">SELECT</span> platform_name, endian_format <span class="kw">FROM</span> v$transportable_platform <span class="kw">ORDER BY</span> 1;
+
+<span class="cmt">-- Convert datafiles with RMAN (on source or target)</span>
+RMAN> <span class="kw">CONVERT TABLESPACE</span> SALES_DATA
+       <span class="kw">TO PLATFORM</span> <span class="str">'Linux x86 64-bit'</span>
+       <span class="kw">FORMAT</span> <span class="str">'/convert_dir/%U'</span>;
+</code></pre>
+  <div class="tip-box"><strong>Same endian?</strong> If source and target platforms have the same endian format (e.g., both Linux), no RMAN conversion is needed — just copy the files directly.</div>
+</div>
+
+<!-- ======================== MODULE 5 ======================== -->
+<div id="tab-m5" class="tab-content">
+  <div class="subtitle">MODULE 05</div>
+  <h2>Advanced Options</h2>
+
+  <h3>Parallel Execution</h3>
+  <pre><code><span class="cmt">-- Use 4 parallel workers (use %U in dumpfile name)</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">PARALLEL</span>=<span class="val">4</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_%U.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_exp.log</span>
+</code></pre>
+  <div class="warn-box"><strong>Rule:</strong> The number of dumpfiles must be &gt;= PARALLEL degree. Use <span class="inline-code">%U</span> in dumpfile name and Oracle will auto-create as many files as needed.</div>
+
+  <h3>Compression Options</h3>
+  <table>
+    <tr><th>COMPRESSION=</th><th>Compresses</th><th>Requires</th></tr>
+    <tr><td><span class="inline-code">ALL</span></td><td>Data + metadata</td><td>Advanced Compression Option</td></tr>
+    <tr><td><span class="inline-code">DATA_ONLY</span></td><td>Data only</td><td>Advanced Compression Option</td></tr>
+    <tr><td><span class="inline-code">METADATA_ONLY</span></td><td>Metadata only</td><td>Included in all editions</td></tr>
+    <tr><td><span class="inline-code">NONE</span></td><td>No compression</td><td>Always available</td></tr>
+  </table>
+  <pre><code>expdp <span class="str">system/password@ORCL</span> <span class="param">FULL</span>=<span class="val">Y</span> <span class="param">COMPRESSION</span>=<span class="val">ALL</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> <span class="param">DUMPFILE</span>=<span class="val">full_%U.dmp</span> <span class="param">LOGFILE</span>=<span class="val">full.log</span>
+</code></pre>
+
+  <h3>Encryption</h3>
+  <pre><code><span class="cmt">-- Password-based encryption (no wallet needed)</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">ENCRYPTION</span>=<span class="val">ALL</span> \
+  <span class="param">ENCRYPTION_PASSWORD</span>=<span class="val">StrongPass123!</span> \
+  <span class="param">ENCRYPTION_ALGORITHM</span>=<span class="val">AES256</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_encrypted.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_enc.log</span>
+
+<span class="cmt">-- IMPORT encrypted file</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">ENCRYPTION_PASSWORD</span>=<span class="val">StrongPass123!</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_encrypted.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_enc_imp.log</span>
+</code></pre>
+
+  <h3>Flashback Parameters (Consistent Export)</h3>
+  <pre><code><span class="cmt">-- Export consistent to a specific time (great for long-running exports)</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">FLASHBACK_TIME</span>=<span class="val">"TO_TIMESTAMP('2024-01-15 08:00:00','YYYY-MM-DD HH24:MI:SS')"</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_consistent.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_consistent.log</span>
+
+<span class="cmt">-- Export consistent to current SCN</span>
+expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">FLASHBACK_SCN</span>=<span class="val">1234567</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr_scn.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_scn.log</span>
+
+<span class="cmt">-- Get current SCN</span>
+<span class="kw">SELECT</span> current_scn <span class="kw">FROM</span> v$database;
+</code></pre>
+
+  <h3>TRANSFORM — Modify Object Storage on Import</h3>
+  <pre><code><span class="cmt">-- Import without storage clauses (let Oracle use defaults)</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">TRANSFORM</span>=<span class="val">SEGMENT_ATTRIBUTES:N</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_imp.log</span>
+
+<span class="cmt">-- Import without OIDs (prevents conflicts when re-importing types)</span>
+impdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">TRANSFORM</span>=<span class="val">OID:N</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr_imp.log</span>
+</code></pre>
+
+  <h3>Exclude Common Objects</h3>
+  <table>
+    <tr><th>EXCLUDE= value</th><th>Excludes</th></tr>
+    <tr><td><span class="inline-code">STATISTICS</span></td><td>Optimizer statistics (let target gather fresh ones)</td></tr>
+    <tr><td><span class="inline-code">GRANT</span></td><td>All object grants</td></tr>
+    <tr><td><span class="inline-code">INDEX</span></td><td>All indexes (rebuild after import for speed)</td></tr>
+    <tr><td><span class="inline-code">CONSTRAINT</span></td><td>Constraints (disable during load, re-add after)</td></tr>
+    <tr><td><span class="inline-code">TRIGGER</span></td><td>All triggers</td></tr>
+    <tr><td><span class="inline-code">USER</span></td><td>User creation DDL (user already exists in target)</td></tr>
+  </table>
+</div>
+
+<!-- ======================== MODULE 6 ======================== -->
+<div id="tab-m6" class="tab-content">
+  <div class="subtitle">MODULE 06</div>
+  <h2>Monitoring &amp; Job Control</h2>
+
+  <h3>Monitor Running Jobs</h3>
+  <pre><code><span class="cmt">-- See all active Data Pump jobs</span>
+<span class="kw">SELECT</span> job_name, operation, job_mode, state, degree
+<span class="kw">FROM</span> dba_datapump_jobs
+<span class="kw">WHERE</span> state = <span class="str">'EXECUTING'</span>;
+
+<span class="cmt">-- Detailed progress view</span>
+<span class="kw">SELECT</span> sid, serial#, sofar, totalwork,
+       ROUND(sofar/totalwork*100,2) pct_done,
+       time_remaining
+<span class="kw">FROM</span> v$session_longops
+<span class="kw">WHERE</span> opname <span class="kw">LIKE</span> <span class="str">'%Data Pump%'</span>
+  <span class="kw">AND</span> totalwork &gt; 0
+  <span class="kw">AND</span> sofar &lt; totalwork;
+</code></pre>
+
+  <h3>Interactive Mode — Attach to a Running Job</h3>
+  <pre><code><span class="cmt">-- While the job is running, open a NEW terminal and attach</span>
+expdp <span class="str">system/password@ORCL</span> <span class="param">ATTACH</span>=<span class="val">SYS_EXPORT_SCHEMA_01</span>
+
+<span class="cmt">-- Common interactive commands:</span>
+Export> STATUS         <span class="cmt">-- Show job status and progress</span>
+Export> PARALLEL=8     <span class="cmt">-- Increase parallel workers on the fly</span>
+Export> STOP_JOB       <span class="cmt">-- Pause the job gracefully</span>
+Export> KILL_JOB       <span class="cmt">-- Kill the job (cannot be restarted)</span>
+Export> CONTINUE_CLIENT <span class="cmt">-- Resume watching output</span>
+Export> EXIT           <span class="cmt">-- Detach from job (job keeps running)</span>
+</code></pre>
+
+  <h3>Restart a Stopped Job</h3>
+  <pre><code><span class="cmt">-- See stopped/not running jobs</span>
+<span class="kw">SELECT</span> job_name, state <span class="kw">FROM</span> dba_datapump_jobs;
+
+<span class="cmt">-- Re-attach and restart</span>
+expdp <span class="str">system/password@ORCL</span> <span class="param">ATTACH</span>=<span class="val">SYS_EXPORT_SCHEMA_01</span>
+Export> START_JOB
+</code></pre>
+
+  <h3>Kill and Clean Up a Failed Job</h3>
+  <pre><code><span class="cmt">-- Find orphaned master tables (failed jobs)</span>
+<span class="kw">SELECT</span> o.object_name, o.object_type, o.created
+<span class="kw">FROM</span> dba_objects o
+<span class="kw">WHERE</span> o.object_type = <span class="str">'TABLE'</span>
+  <span class="kw">AND</span> o.object_name <span class="kw">LIKE</span> <span class="str">'SYS_EXPORT%'</span>
+  <span class="kw">OR</span> o.object_name <span class="kw">LIKE</span> <span class="str">'SYS_IMPORT%'</span>;
+
+<span class="cmt">-- Drop orphaned master table manually</span>
+<span class="kw">DROP TABLE</span> system.SYS_EXPORT_SCHEMA_01 <span class="kw">PURGE</span>;
+
+<span class="cmt">-- Stop orphaned worker processes via DBA</span>
+<span class="kw">SELECT</span> sid, serial# <span class="kw">FROM</span> v$session
+<span class="kw">WHERE</span> module <span class="kw">LIKE</span> <span class="str">'%Data Pump%'</span>;
+
+<span class="kw">ALTER SYSTEM KILL SESSION</span> <span class="str">'&sid,&serial#'</span> <span class="kw">IMMEDIATE</span>;
+</code></pre>
+
+  <h3>Assign and Use a Custom Job Name</h3>
+  <pre><code>expdp <span class="str">system/password@ORCL</span> \
+  <span class="param">SCHEMAS</span>=<span class="val">HR</span> \
+  <span class="param">JOB_NAME</span>=<span class="val">HR_NIGHTLY_BACKUP</span> \
+  <span class="param">DIRECTORY</span>=<span class="val">DP_DIR</span> \
+  <span class="param">DUMPFILE</span>=<span class="val">hr.dmp</span> \
+  <span class="param">LOGFILE</span>=<span class="val">hr.log</span>
+
+<span class="cmt">-- Attach using your custom name</span>
+expdp <span class="str">system/password@ORCL</span> <span class="param">ATTACH</span>=<span class="val">HR_NIGHTLY_BACKUP</span>
+</code></pre>
+
+  <h3>Scheduling with cron (Linux)</h3>
+  <pre><code><span class="cmt"># /home/oracle/scripts/nightly_export.sh</span>
+#!/bin/bash
+DATE=$(date +%Y%m%d)
+expdp system/password@ORCL \
+  SCHEMAS=HR \
+  DIRECTORY=DP_DIR \
+  DUMPFILE=hr_${DATE}.dmp \
+  LOGFILE=hr_${DATE}.log
+
+<span class="cmt"># crontab entry — runs at 1AM every day</span>
+0 1 * * * /home/oracle/scripts/nightly_export.sh >> /home/oracle/logs/dp_cron.log 2>&1
+</code></pre>
+</div>
+
+<!-- ======================== LABS ======================== -->
+<div id="tab-labs" class="tab-content">
+  <div class="subtitle">HANDS-ON LABS</div>
+  <h2>Labs &amp; Tutorials</h2>
+  <p style="margin-bottom:1.5rem">Complete these labs in order. Each builds on the previous. All labs use the Oracle sample schemas (HR, OE, SH) unless noted.</p>
+
+  <!-- LAB 1 -->
+  <div class="lab-header">
+    <div class="lab-num">LAB 01</div>
+    <h3>Setup: Directory Object &amp; First Export</h3>
+    <div class="lab-meta">
+      <span><span class="dot dot-green"></span>Beginner</span>
+      <span>~20 min</span>
+      <span>Prereq: SYSDBA access</span>
+    </div>
+  </div>
+  <div class="card">
+    <h4>Objective</h4>
+    <p>Create a directory object and run your first schema export. Verify the dump file was created and review the log.</p>
+    <h4>Steps</h4>
+    <ol class="steps">
+      <li><div class="step-body"><strong>Create the OS directory</strong><pre><code>mkdir -p /oracle/datapump/dumps
+chown oracle:oinstall /oracle/datapump/dumps
+chmod 755 /oracle/datapump/dumps</code></pre></div></li>
+      <li><div class="step-body"><strong>Create the Oracle directory object</strong><pre><code><span class="kw">CREATE OR REPLACE DIRECTORY</span> dp_dir <span class="kw">AS</span> <span class="str">'/oracle/datapump/dumps'</span>;
+<span class="kw">GRANT</span> READ, WRITE <span class="kw">ON DIRECTORY</span> dp_dir <span class="kw">TO</span> system;</code></pre></div></li>
+      <li><div class="step-body"><strong>Estimate the HR schema size</strong><pre><code>expdp system/password@ORCL SCHEMAS=HR ESTIMATE_ONLY=Y \
+  DIRECTORY=DP_DIR LOGFILE=estimate.log</code></pre></div></li>
+      <li><div class="step-body"><strong>Run the full schema export</strong><pre><code>expdp system/password@ORCL SCHEMAS=HR \
+  DIRECTORY=DP_DIR DUMPFILE=hr_lab1.dmp LOGFILE=hr_lab1.log</code></pre></div></li>
+      <li><div class="step-body"><strong>Verify output</strong><pre><code>ls -lh /oracle/datapump/dumps/
+cat /oracle/datapump/dumps/hr_lab1.log | tail -20</code></pre></div></li>
+    </ol>
+    <div class="success-box"><strong>Expected Result:</strong> You should see hr_lab1.dmp and hr_lab1.log in the directory. The log should end with "Job successfully completed".</div>
+  </div>
+
+  <!-- LAB 2 -->
+  <div class="lab-header">
+    <div class="lab-num">LAB 02</div>
+    <h3>Import with Schema Remap</h3>
+    <div class="lab-meta">
+      <span><span class="dot dot-green"></span>Beginner</span>
+      <span>~30 min</span>
+    </div>
+  </div>
+  <div class="card">
+    <h4>Objective</h4>
+    <p>Import the HR schema dump from Lab 1 into a new schema called HR_TEST. Verify the objects were created under the new schema.</p>
+    <ol class="steps">
+      <li><div class="step-body"><strong>Create target user</strong><pre><code><span class="kw">CREATE USER</span> hr_test <span class="kw">IDENTIFIED BY</span> hr_test_pass
+  <span class="kw">DEFAULT TABLESPACE</span> users
+  <span class="kw">QUOTA UNLIMITED ON</span> users;
+<span class="kw">GRANT</span> CONNECT, RESOURCE <span class="kw">TO</span> hr_test;</code></pre></div></li>
+      <li><div class="step-body"><strong>Preview DDL with SQLFILE first</strong><pre><code>impdp system/password@ORCL SCHEMAS=HR REMAP_SCHEMA=HR:HR_TEST \
+  SQLFILE=DP_DIR:lab2_preview.sql \
+  DIRECTORY=DP_DIR DUMPFILE=hr_lab1.dmp</code></pre></div></li>
+      <li><div class="step-body"><strong>Run the import</strong><pre><code>impdp system/password@ORCL SCHEMAS=HR \
+  REMAP_SCHEMA=HR:HR_TEST \
+  DIRECTORY=DP_DIR DUMPFILE=hr_lab1.dmp \
+  LOGFILE=hr_test_imp.log</code></pre></div></li>
+      <li><div class="step-body"><strong>Verify objects in new schema</strong><pre><code><span class="kw">SELECT</span> object_type, COUNT(*) <span class="kw">FROM</span> dba_objects
+<span class="kw">WHERE</span> owner = <span class="str">'HR_TEST'</span> <span class="kw">GROUP BY</span> object_type;</code></pre></div></li>
+    </ol>
+  </div>
+
+  <!-- LAB 3 -->
+  <div class="lab-header">
+    <div class="lab-num">LAB 03</div>
+    <h3>Filtered Table Export &amp; Selective Import</h3>
+    <div class="lab-meta">
+      <span><span class="dot dot-orange"></span>Intermediate</span>
+      <span>~25 min</span>
+    </div>
+  </div>
+  <div class="card">
+    <h4>Objective</h4>
+    <p>Export only EMPLOYEES where DEPARTMENT_ID = 50, then import with TABLE_EXISTS_ACTION=APPEND.</p>
+    <ol class="steps">
+      <li><div class="step-body"><strong>Export with QUERY filter</strong><pre><code>expdp system/password@ORCL TABLES=HR.EMPLOYEES \
+  QUERY=HR.EMPLOYEES:"WHERE department_id=50" \
+  DIRECTORY=DP_DIR DUMPFILE=emp_dept50.dmp LOGFILE=emp50_exp.log</code></pre></div></li>
+      <li><div class="step-body"><strong>Truncate the target table (for demo)</strong><pre><code><span class="kw">TRUNCATE TABLE</span> hr_test.employees;</code></pre></div></li>
+      <li><div class="step-body"><strong>Import with APPEND</strong><pre><code>impdp system/password@ORCL TABLES=HR.EMPLOYEES \
+  REMAP_SCHEMA=HR:HR_TEST \
+  TABLE_EXISTS_ACTION=APPEND \
+  DIRECTORY=DP_DIR DUMPFILE=emp_dept50.dmp \
+  LOGFILE=emp50_imp.log</code></pre></div></li>
+      <li><div class="step-body"><strong>Verify row count</strong><pre><code><span class="kw">SELECT</span> COUNT(*), department_id <span class="kw">FROM</span> hr_test.employees <span class="kw">GROUP BY</span> department_id;</code></pre></div></li>
+    </ol>
+  </div>
+
+  <!-- LAB 4 -->
+  <div class="lab-header">
+    <div class="lab-num">LAB 04</div>
+    <h3>Parallel Export with Compression</h3>
+    <div class="lab-meta">
+      <span><span class="dot dot-orange"></span>Intermediate</span>
+      <span>~20 min</span>
+    </div>
+  </div>
+  <div class="card">
+    <h4>Objective</h4>
+    <p>Run a parallel export with metadata compression and observe multiple dump file creation.</p>
+    <ol class="steps">
+      <li><div class="step-body"><strong>Run parallel export</strong><pre><code>expdp system/password@ORCL SCHEMAS=HR \
+  PARALLEL=2 COMPRESSION=METADATA_ONLY \
+  JOB_NAME=HR_PARALLEL_EXP \
+  DIRECTORY=DP_DIR DUMPFILE=hr_par_%U.dmp LOGFILE=hr_par.log</code></pre></div></li>
+      <li><div class="step-body"><strong>Open second terminal and monitor</strong><pre><code>expdp system/password@ORCL ATTACH=HR_PARALLEL_EXP
+Export> STATUS</code></pre></div></li>
+      <li><div class="step-body"><strong>After completion, list files</strong><pre><code>ls -lh /oracle/datapump/dumps/hr_par_*.dmp</code></pre></div></li>
+    </ol>
+    <div class="tip-box"><strong>Compare:</strong> Check file sizes vs the uncompressed export from Lab 1. You should see smaller files due to metadata compression.</div>
+  </div>
+
+  <!-- LAB 5 -->
+  <div class="lab-header">
+    <div class="lab-num">LAB 05</div>
+    <h3>Transportable Tablespace</h3>
+    <div class="lab-meta">
+      <span><span class="dot dot-red"></span>Advanced</span>
+      <span>~45 min</span>
+      <span>Prereq: Two Oracle DB instances</span>
+    </div>
+  </div>
+  <div class="card">
+    <h4>Objective</h4>
+    <p>Transport the USERS tablespace from source to target database.</p>
+    <ol class="steps">
+      <li><div class="step-body"><strong>Check self-containment</strong><pre><code><span class="kw">EXECUTE</span> DBMS_TTS.TRANSPORT_SET_CHECK(<span class="str">'USERS'</span>,TRUE);
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> transport_set_violations;</code></pre></div></li>
+      <li><div class="step-body"><strong>Set READ ONLY</strong><pre><code><span class="kw">ALTER TABLESPACE</span> users <span class="kw">READ ONLY</span>;</code></pre></div></li>
+      <li><div class="step-body"><strong>Export metadata</strong><pre><code>expdp system/password@SOURCE TRANSPORT_TABLESPACES=USERS \
+  DIRECTORY=DP_DIR DUMPFILE=users_tts.dmp LOGFILE=users_tts.log</code></pre></div></li>
+      <li><div class="step-body"><strong>Get datafile path</strong><pre><code><span class="kw">SELECT</span> file_name <span class="kw">FROM</span> dba_data_files <span class="kw">WHERE</span> tablespace_name=<span class="str">'USERS'</span>;</code></pre></div></li>
+      <li><div class="step-body"><strong>Copy files to target</strong><pre><code>scp /oradata/ORCL/users01.dbf oracle@target:/oradata/TARGET/
+scp /oracle/datapump/dumps/users_tts.dmp oracle@target:/oracle/datapump/dumps/</code></pre></div></li>
+      <li><div class="step-body"><strong>Import on target</strong><pre><code>impdp system/password@TARGET \
+  TRANSPORT_DATAFILES='/oradata/TARGET/users01.dbf' \
+  DIRECTORY=DP_DIR DUMPFILE=users_tts.dmp LOGFILE=users_tts_imp.log</code></pre></div></li>
+      <li><div class="step-body"><strong>Set source READ WRITE</strong><pre><code><span class="kw">ALTER TABLESPACE</span> users <span class="kw">READ WRITE</span>;</code></pre></div></li>
+    </ol>
+  </div>
+
+  <!-- LAB 6 -->
+  <div class="lab-header">
+    <div class="lab-num">LAB 06</div>
+    <h3>Stop, Resume &amp; Clean Up Jobs</h3>
+    <div class="lab-meta">
+      <span><span class="dot dot-orange"></span>Intermediate</span>
+      <span>~20 min</span>
+    </div>
+  </div>
+  <div class="card">
+    <h4>Objective</h4>
+    <p>Deliberately stop a running export, verify it's stopped, then restart it and let it complete.</p>
+    <ol class="steps">
+      <li><div class="step-body"><strong>Start a large export (background it)</strong><pre><code>expdp system/password@ORCL FULL=Y PARALLEL=2 \
+  JOB_NAME=TEST_STOP_JOB \
+  DIRECTORY=DP_DIR DUMPFILE=test_%U.dmp LOGFILE=test.log &</code></pre></div></li>
+      <li><div class="step-body"><strong>Attach and stop the job</strong><pre><code>expdp system/password@ORCL ATTACH=TEST_STOP_JOB
+Export> STOP_JOB=IMMEDIATE
+Export> EXIT</code></pre></div></li>
+      <li><div class="step-body"><strong>Verify it's stopped</strong><pre><code><span class="kw">SELECT</span> job_name, state <span class="kw">FROM</span> dba_datapump_jobs;</code></pre></div></li>
+      <li><div class="step-body"><strong>Re-attach and restart</strong><pre><code>expdp system/password@ORCL ATTACH=TEST_STOP_JOB
+Export> START_JOB
+Export> STATUS</code></pre></div></li>
+    </ol>
+  </div>
+</div>
+
+<!-- ======================== SCENARIOS ======================== -->
+<div id="tab-scenarios" class="tab-content">
+  <div class="subtitle">REAL-WORLD SCENARIOS</div>
+  <h2>Scenario-Based Examples</h2>
+  <p style="margin-bottom:1.5rem">These scenarios reflect situations you'll actually encounter on the job. Work through the problem before reading the solution.</p>
+
+  <div class="scenario">
+    <div class="scenario-header">
+      <span class="scenario-badge real">On the Job</span>
+      <span class="scenario-badge easy">Scenario 1</span>
+    </div>
+    <h3>Dev Team Needs a Copy of Production HR Schema</h3>
+    <p>The dev team wants a fresh copy of the production HR schema loaded into the DEV database, renamed to HR_DEV. They don't want prod data in the PROD_DATA tablespace — everything should land in DEV_DATA. You have 500GB free in the dev directory.</p>
+    <h4>Your Solution</h4>
+    <pre><code><span class="cmt">-- STEP 1: Estimate size on prod</span>
+expdp system/prodpass@PRODDB SCHEMAS=HR ESTIMATE_ONLY=Y \
+  DIRECTORY=DP_DIR LOGFILE=estimate.log
+
+<span class="cmt">-- STEP 2: Export from prod</span>
+expdp system/prodpass@PRODDB SCHEMAS=HR \
+  DIRECTORY=DP_DIR DUMPFILE=hr_prod.dmp LOGFILE=hr_exp.log
+
+<span class="cmt">-- STEP 3: Copy dump to dev server</span>
+scp /oracle/datapump/dumps/hr_prod.dmp oracle@devserver:/oracle/datapump/dumps/
+
+<span class="cmt">-- STEP 4: Create target user in DEV</span>
+CREATE USER hr_dev IDENTIFIED BY hr_dev_pass
+  DEFAULT TABLESPACE dev_data QUOTA UNLIMITED ON dev_data;
+GRANT CONNECT, RESOURCE TO hr_dev;
+
+<span class="cmt">-- STEP 5: Import with remap</span>
+impdp system/devpass@DEVDB SCHEMAS=HR \
+  REMAP_SCHEMA=HR:HR_DEV \
+  REMAP_TABLESPACE=PROD_DATA:DEV_DATA \
+  DIRECTORY=DP_DIR DUMPFILE=hr_prod.dmp \
+  LOGFILE=hr_dev_imp.log</code></pre>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-header">
+      <span class="scenario-badge real">On the Job</span>
+      <span class="scenario-badge medium">Scenario 2</span>
+    </div>
+    <h3>Recover a Dropped Table from Last Night's Export</h3>
+    <p>A developer accidentally dropped the ORDERS table at 9AM. Your nightly export ran at 1AM. You need to restore just that table without touching anything else in the schema.</p>
+    <h4>Your Solution</h4>
+    <pre><code><span class="cmt">-- Import ONLY the ORDERS table from last night's schema export</span>
+<span class="cmt">-- Use TABLE_EXISTS_ACTION=REPLACE to recreate the dropped table</span>
+impdp system/password@ORCL \
+  TABLES=OE.ORDERS \
+  TABLE_EXISTS_ACTION=REPLACE \
+  DIRECTORY=DP_DIR \
+  DUMPFILE=oe_20240115_0100.dmp \
+  LOGFILE=orders_restore.log
+
+<span class="cmt">-- Verify row count after restore</span>
+SELECT COUNT(*) FROM oe.orders;
+
+<span class="cmt">-- Check if any data was added between 1AM and 9AM (from redo logs / flashback)</span>
+SELECT COUNT(*) FROM oe.orders AS OF TIMESTAMP TO_TIMESTAMP('2024-01-15 09:00','YYYY-MM-DD HH24:MI');
+</code></pre>
+    <div class="warn-box"><strong>Note:</strong> You'll lose data added between 1AM (export time) and 9AM (drop time). Check if flashback or redo logs can recover the gap. Always document the time-of-failure and time-of-backup in your incident ticket.</div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-header">
+      <span class="scenario-badge real">On the Job</span>
+      <span class="scenario-badge hard">Scenario 3</span>
+    </div>
+    <h3>Migrate 5TB Database to New Server — Minimal Downtime</h3>
+    <p>You need to migrate a 5TB Oracle database from an old Linux server to a new one. The maintenance window is only 4 hours. A full expdp/impdp would take 20+ hours. What do you do?</p>
+    <h4>Your Solution — Full Transportable Export/Import</h4>
+    <pre><code><span class="cmt">-- On SOURCE: Full transportable export (only exports metadata + SYSTEM objects)</span>
+expdp system/password@SOURCE FULL=Y TRANSPORTABLE=ALWAYS \
+  VERSION=19 DIRECTORY=DP_DIR \
+  DUMPFILE=migration_%U.dmp LOGFILE=migration_exp.log
+
+<span class="cmt">-- Get list of all datafiles to copy</span>
+SELECT file_name FROM dba_data_files ORDER BY file_name;
+
+<span class="cmt">-- DURING MAINTENANCE WINDOW:</span>
+<span class="cmt">-- 1. Shut down source DB cleanly (or set all tablespaces READ ONLY)</span>
+ALTER TABLESPACE users READ ONLY;
+ALTER TABLESPACE app_data READ ONLY;
+<span class="cmt">-- (repeat for all user tablespaces)</span>
+
+<span class="cmt">-- 2. rsync all datafiles to new server (FAST - no Oracle processing)</span>
+rsync -avz --progress /oradata/ORCL/*.dbf oracle@newserver:/oradata/NEWORCL/
+
+<span class="cmt">-- 3. Copy dumpfiles</span>
+scp /oracle/datapump/dumps/migration_*.dmp oracle@newserver:/oracle/datapump/dumps/
+
+<span class="cmt">-- On TARGET: Import metadata only (seconds not hours)</span>
+impdp system/password@NEWDB FULL=Y \
+  TRANSPORT_DATAFILES='/oradata/NEWORCL/users01.dbf','/oradata/NEWORCL/app_data01.dbf' \
+  DIRECTORY=DP_DIR DUMPFILE=migration_%U.dmp \
+  LOGFILE=migration_imp.log
+
+<span class="cmt">-- Verify then set tablespaces READ WRITE on target</span>
+ALTER TABLESPACE users READ WRITE;
+</code></pre>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-header">
+      <span class="scenario-badge real">On the Job</span>
+      <span class="scenario-badge medium">Scenario 4</span>
+    </div>
+    <h3>Export Job Fails Halfway — What Now?</h3>
+    <p>Your nightly export job died halfway due to a disk full error. The cron job exited. Half the dump files are on disk and you're now getting alerts.</p>
+    <h4>Your Solution</h4>
+    <pre><code><span class="cmt">-- 1. Free up space immediately</span>
+df -h /oracle/datapump/dumps/
+rm /oracle/datapump/dumps/old_exports_*.dmp   <span class="cmt"># remove old ones</span>
+
+<span class="cmt">-- 2. Check the job state</span>
+SELECT job_name, state FROM dba_datapump_jobs;
+
+<span class="cmt">-- 3. Attach to the stopped job</span>
+expdp system/password@ORCL ATTACH=SYS_EXPORT_FULL_01
+
+<span class="cmt">-- 4. Restart (picks up where it left off)</span>
+Export> START_JOB
+
+<span class="cmt">-- 5. If job is gone from DBA_DATAPUMP_JOBS, clean master table and restart</span>
+SELECT object_name FROM dba_objects WHERE object_name LIKE 'SYS_EXPORT%';
+DROP TABLE system.SYS_EXPORT_FULL_01 PURGE;
+<span class="cmt">-- Then re-run the full export from scratch</span>
+</code></pre>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-header">
+      <span class="scenario-badge real">On the Job</span>
+      <span class="scenario-badge medium">Scenario 5</span>
+    </div>
+    <h3>Audit Request — Export Schema DDL Only</h3>
+    <p>Security team wants a full DDL snapshot of the FINANCE schema for a compliance audit. They need it as a SQL file, not a binary dumpfile.</p>
+    <h4>Your Solution</h4>
+    <pre><code><span class="cmt">-- Step 1: Export metadata only</span>
+expdp system/password@ORCL SCHEMAS=FINANCE \
+  CONTENT=METADATA_ONLY \
+  DIRECTORY=DP_DIR DUMPFILE=finance_ddl.dmp \
+  LOGFILE=finance_ddl_exp.log
+
+<span class="cmt">-- Step 2: Generate human-readable SQL from the dump</span>
+impdp system/password@ORCL SCHEMAS=FINANCE \
+  SQLFILE=DP_DIR:finance_schema.sql \
+  DIRECTORY=DP_DIR DUMPFILE=finance_ddl.dmp
+
+<span class="cmt">-- finance_schema.sql is now a readable SQL file in your directory</span>
+cat /oracle/datapump/dumps/finance_schema.sql | head -100
+</code></pre>
+  </div>
+</div>
+
+<!-- ======================== QUIZZES ======================== -->
+<div id="tab-quizzes" class="tab-content">
+  <div class="subtitle">MODULE QUIZZES</div>
+  <h2>Quizzes</h2>
+  <p style="margin-bottom:1.5rem">Test your knowledge after each module. Select an answer and click Check.</p>
+
+  <h3 style="margin-bottom:1rem">Module 1 — Architecture</h3>
+  <div id="quiz-m1">
+    <div class="quiz-q" data-correct="b">
+      <div class="q-num">Question 1 of 5</div>
+      <div class="q-text">Where does a Data Pump export job actually execute?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m1q1" value="a"> On the client machine running expdp</label></li>
+        <li><label><input type="radio" name="m1q1" value="b"> Inside the Oracle database server process</label></li>
+        <li><label><input type="radio" name="m1q1" value="c"> In a separate middleware layer</label></li>
+        <li><label><input type="radio" name="m1q1" value="d"> On the NFS share where dump files are stored</label></li>
+      </ul>
+      <div class="quiz-actions">
+        <button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m1q1','b','Data Pump is server-side. The expdp command is just a client that submits the job to Oracle — the actual work happens inside Oracle server processes (DW/DM workers).')">Check Answer</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q" data-correct="c">
+      <div class="q-num">Question 2 of 5</div>
+      <div class="q-text">What Oracle object type must exist before you can run a Data Pump job?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m1q2" value="a"> A database link</label></li>
+        <li><label><input type="radio" name="m1q2" value="b"> A tablespace</label></li>
+        <li><label><input type="radio" name="m1q2" value="c"> A directory object pointing to an existing OS path</label></li>
+        <li><label><input type="radio" name="m1q2" value="d"> A scheduler job</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m1q2','c','A directory object (CREATE DIRECTORY) pointing to a real, accessible OS filesystem path is required. Without it, Data Pump has nowhere to write dump files or log files.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q" data-correct="d">
+      <div class="q-num">Question 3 of 5</div>
+      <div class="q-text">What happens to the Master Table when a Data Pump job completes successfully?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m1q3" value="a"> It is archived to the dump file</label></li>
+        <li><label><input type="radio" name="m1q3" value="b"> It stays in the schema permanently for auditing</label></li>
+        <li><label><input type="radio" name="m1q3" value="c"> It is moved to the SYSTEM tablespace</label></li>
+        <li><label><input type="radio" name="m1q3" value="d"> It is dropped automatically</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m1q3','d','On successful completion, Oracle automatically drops the master table. If you see master tables lingering (SYS_EXPORT_*) in dba_objects, it usually means the job failed or was killed.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q" data-correct="a">
+      <div class="q-num">Question 4 of 5</div>
+      <div class="q-text">Which privilege allows a user to export any schema in the database?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m1q4" value="a"> EXP_FULL_DATABASE</label></li>
+        <li><label><input type="radio" name="m1q4" value="b"> DBA</label></li>
+        <li><label><input type="radio" name="m1q4" value="c"> EXPORT_TABLESPACE</label></li>
+        <li><label><input type="radio" name="m1q4" value="d"> READ ON DIRECTORY</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m1q4','a','EXP_FULL_DATABASE grants the ability to export any schema, tablespace, or the full database. READ ON DIRECTORY is also needed, but alone it only allows file access, not cross-schema export.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q" data-correct="b">
+      <div class="q-num">Question 5 of 5</div>
+      <div class="q-text">What is the advantage of using a parameter file (parfile) with expdp?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m1q5" value="a"> It makes the export run faster</label></li>
+        <li><label><input type="radio" name="m1q5" value="b"> It stores complex parameters cleanly and can be version-controlled and reused</label></li>
+        <li><label><input type="radio" name="m1q5" value="c"> It automatically encrypts the dump file</label></li>
+        <li><label><input type="radio" name="m1q5" value="d"> It bypasses the need for a directory object</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m1q5','b','Parfiles store all job parameters in a plain text file, making complex jobs easier to manage, document, and repeat. They can also be put in version control alongside your DBA scripts.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </div>
+
+  <h3 style="margin:2rem 0 1rem">Module 2 — Exports</h3>
+  <div id="quiz-m2">
+    <div class="quiz-q">
+      <div class="q-num">Question 1 of 5</div>
+      <div class="q-text">What does CONTENT=METADATA_ONLY export?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m2q1" value="a"> Only the row data, no structure</label></li>
+        <li><label><input type="radio" name="m2q1" value="b"> DDL for objects but no row data</label></li>
+        <li><label><input type="radio" name="m2q1" value="c"> Everything including statistics</label></li>
+        <li><label><input type="radio" name="m2q1" value="d"> Only tablespace definitions</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m2q1','b','METADATA_ONLY exports the DDL — CREATE TABLE, CREATE INDEX, CREATE PROCEDURE etc. — but includes zero rows. Use it to clone schema structures or deploy code without data.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 2 of 5</div>
+      <div class="q-text">You want to export the FINANCE schema but skip the AUDIT_LOG table. Which parameter do you use?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m2q2" value="a"> SKIP=TABLE:"= 'AUDIT_LOG'"</label></li>
+        <li><label><input type="radio" name="m2q2" value="b"> EXCLUDE=TABLE:"= 'AUDIT_LOG'"</label></li>
+        <li><label><input type="radio" name="m2q2" value="c"> OMIT=AUDIT_LOG</label></li>
+        <li><label><input type="radio" name="m2q2" value="d"> FILTER=TABLE:"!= 'AUDIT_LOG'"</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m2q2','b','EXCLUDE= lets you specify object types and optional name filters to remove from the export. The syntax is EXCLUDE=object_type:\"SQL_condition\".')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 3 of 5</div>
+      <div class="q-text">Why should you use %U in the DUMPFILE parameter when running PARALLEL exports?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m2q3" value="a"> It adds encryption to each file</label></li>
+        <li><label><input type="radio" name="m2q3" value="b"> It timestamps each dump file</label></li>
+        <li><label><input type="radio" name="m2q3" value="c"> It allows Oracle to create multiple numbered dump files for parallel workers</label></li>
+        <li><label><input type="radio" name="m2q3" value="d"> It compresses each file separately</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m2q3','c','%U is a substitution variable that expands to a two-digit sequence number (01, 02...). With PARALLEL=4, Oracle needs to write to multiple files simultaneously — %U enables this.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 4 of 5</div>
+      <div class="q-text">What does ESTIMATE_ONLY=Y do when added to an expdp command?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m2q4" value="a"> Exports only statistics</label></li>
+        <li><label><input type="radio" name="m2q4" value="b"> Calculates estimated dump size without actually exporting</label></li>
+        <li><label><input type="radio" name="m2q4" value="c"> Estimates import time for the dump</label></li>
+        <li><label><input type="radio" name="m2q4" value="d"> Creates a test dump file that's later deleted</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m2q4','b','ESTIMATE_ONLY=Y shows you how large the dump file(s) will be without writing any data. Use it to check available space before a real export.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 5 of 5</div>
+      <div class="q-text">Which export mode would you use to back up the entire database including system schemas?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m2q5" value="a"> SCHEMAS=ALL</label></li>
+        <li><label><input type="radio" name="m2q5" value="b"> TABLESPACES=SYSTEM,USERS</label></li>
+        <li><label><input type="radio" name="m2q5" value="c"> FULL=Y</label></li>
+        <li><label><input type="radio" name="m2q5" value="d"> CONTENT=ALL</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m2q5','c','FULL=Y is the full database export mode. It exports all schemas, all objects (including system metadata), and all data.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </div>
+
+  <h3 style="margin:2rem 0 1rem">Module 3 — Imports</h3>
+  <div id="quiz-m3">
+    <div class="quiz-q">
+      <div class="q-num">Question 1 of 4</div>
+      <div class="q-text">You're importing HR schema into a dev DB and want to load it as HR_DEV. Which parameter handles this?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m3q1" value="a"> RENAME_SCHEMA=HR:HR_DEV</label></li>
+        <li><label><input type="radio" name="m3q1" value="b"> REMAP_SCHEMA=HR:HR_DEV</label></li>
+        <li><label><input type="radio" name="m3q1" value="c"> SCHEMA_MAP=HR,HR_DEV</label></li>
+        <li><label><input type="radio" name="m3q1" value="d"> IMPORT_SCHEMA=HR_DEV</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m3q1','b','REMAP_SCHEMA=source:target redirects all objects from the source schema into the target schema name during import.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 2 of 4</div>
+      <div class="q-text">What does TABLE_EXISTS_ACTION=TRUNCATE do during an import?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m3q2" value="a"> Drops and recreates the table structure before importing</label></li>
+        <li><label><input type="radio" name="m3q2" value="b"> Skips any table that already exists</label></li>
+        <li><label><input type="radio" name="m3q2" value="c"> Truncates the existing table then imports fresh data</label></li>
+        <li><label><input type="radio" name="m3q2" value="d"> Appends rows to existing data</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m3q2','c','TRUNCATE removes all existing rows from the table first, then loads the data from the dump. It keeps the table structure intact (unlike REPLACE which drops and recreates).')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 3 of 4</div>
+      <div class="q-text">What does the SQLFILE parameter do in an impdp command?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m3q3" value="a"> Runs a SQL script before the import starts</label></li>
+        <li><label><input type="radio" name="m3q3" value="b"> Generates the DDL SQL to a file without actually importing</label></li>
+        <li><label><input type="radio" name="m3q3" value="c"> Logs all SQL errors to a separate file</label></li>
+        <li><label><input type="radio" name="m3q3" value="d"> Imports from a SQL script instead of a dump file</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m3q3','b','SQLFILE writes all the DDL statements that would be executed during the import to a readable .sql file — without actually running the import. Useful for previewing or auditing.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 4 of 4</div>
+      <div class="q-text">NETWORK_LINK in impdp allows you to...</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m3q4" value="a"> Import over the internet without a VPN</label></li>
+        <li><label><input type="radio" name="m3q4" value="b"> Import directly from a source database using a database link, no dump file needed</label></li>
+        <li><label><input type="radio" name="m3q4" value="c"> Send dump files via email</label></li>
+        <li><label><input type="radio" name="m3q4" value="d"> Connect to multiple source databases in one job</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m3q4','b','NETWORK_LINK uses an existing database link to stream data directly from the source DB to the target. No intermediate dump file is created — good for small/medium migrations when you have bandwidth.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </div>
+
+  <h3 style="margin:2rem 0 1rem">Module 4 — Transportable Tablespaces</h3>
+  <div id="quiz-m4">
+    <div class="quiz-q">
+      <div class="q-num">Question 1 of 4</div>
+      <div class="q-text">Why must a tablespace be set to READ ONLY before being transported?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m4q1" value="a"> To comply with Oracle licensing terms</label></li>
+        <li><label><input type="radio" name="m4q1" value="b"> To ensure datafiles are consistent — no writes occur during the copy</label></li>
+        <li><label><input type="radio" name="m4q1" value="c"> To reduce the size of the datafiles</label></li>
+        <li><label><input type="radio" name="m4q1" value="d"> To allow multiple users to read from it simultaneously</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m4q1','b','Setting READ ONLY freezes the tablespace — no new transactions can modify it. This guarantees the datafiles you copy are consistent and complete. Copying a live read-write datafile gives you a corrupt file.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 2 of 4</div>
+      <div class="q-text">What is checked by DBMS_TTS.TRANSPORT_SET_CHECK?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m4q2" value="a"> Whether the tablespace has enough free space</label></li>
+        <li><label><input type="radio" name="m4q2" value="b"> Whether the tablespace is self-contained (no dependencies outside it)</label></li>
+        <li><label><input type="radio" name="m4q2" value="c"> Whether the target platform is compatible</label></li>
+        <li><label><input type="radio" name="m4q2" value="d"> Whether the user has export privileges</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m4q2','b','Self-containment means no objects in the transported tablespace depend on objects in tablespaces NOT being transported (e.g., indexes in INDX tablespace pointing to tables in USERS).')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 3 of 4</div>
+      <div class="q-text">In a TTS export, what exactly is in the dump file?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m4q3" value="a"> The entire tablespace data compressed</label></li>
+        <li><label><input type="radio" name="m4q3" value="b"> Only the metadata (DDL) describing the tablespace objects</label></li>
+        <li><label><input type="radio" name="m4q3" value="c"> A list of datafile paths</label></li>
+        <li><label><input type="radio" name="m4q3" value="d"> Encrypted copies of the datafiles</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m4q3','b','The TTS dump file contains ONLY metadata — the DDL for all objects in the tablespace. The actual data lives in the datafiles, which you copy separately at the OS level.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="q-num">Question 4 of 4</div>
+      <div class="q-text">When is RMAN conversion required during a cross-platform TTS?</div>
+      <ul class="quiz-opts">
+        <li><label><input type="radio" name="m4q4" value="a"> Always — RMAN is always needed for TTS</label></li>
+        <li><label><input type="radio" name="m4q4" value="b"> Never — Data Pump handles platform conversion automatically</label></li>
+        <li><label><input type="radio" name="m4q4" value="c"> When source and target platforms have different endian formats</label></li>
+        <li><label><input type="radio" name="m4q4" value="d"> Only when moving from Linux to Windows</label></li>
+      </ul>
+      <div class="quiz-actions"><button class="btn btn-primary btn-sm" onclick="checkAnswer(this,'m4q4','c','RMAN CONVERT is needed when moving between platforms with different byte order (endianness) — e.g., Solaris SPARC (big-endian) to Linux x86 (little-endian). Same-endian platforms can copy files directly.')">Check Answer</button></div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ASSESSMENT ======================== -->
+<div id="tab-assessment" class="tab-content">
+  <div class="assess-intro">
+    <div class="subtitle">FINAL ASSESSMENT</div>
+    <h3>Oracle Data Pump — Final Exam</h3>
+    <p>20 questions covering all modules. Score 75% or higher to pass.</p>
+    <div class="assess-info">
+      <span><strong>20</strong> Questions</span>
+      <span><strong>75%</strong> Pass mark</span>
+      <span><strong>No time limit</strong></span>
+      <span><strong>One attempt</strong></span>
+    </div>
+  </div>
+
+  <div id="final-assessment">
+    <!-- Q1 -->
+    <div class="quiz-q"><div class="q-num">1 of 20</div><div class="q-text">What is the primary advantage of Data Pump over legacy exp/imp?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq1" value="a"> It works on the client side for flexibility</label></li><li><label><input type="radio" name="fq1" value="b"> It is server-side, parallel, restartable, and supports network mode</label></li><li><label><input type="radio" name="fq1" value="c"> It produces smaller dump files by default</label></li><li><label><input type="radio" name="fq1" value="d"> It does not require special privileges</label></li></ul></div>
+    <!-- Q2 -->
+    <div class="quiz-q"><div class="q-num">2 of 20</div><div class="q-text">Which view shows currently running Data Pump jobs?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq2" value="a"> V$DATAPUMP_JOBS</label></li><li><label><input type="radio" name="fq2" value="b"> DBA_DATAPUMP_JOBS</label></li><li><label><input type="radio" name="fq2" value="c"> V$SESSION_LONGOPS only</label></li><li><label><input type="radio" name="fq2" value="d"> DBA_EXPORT_JOBS</label></li></ul></div>
+    <!-- Q3 -->
+    <div class="quiz-q"><div class="q-num">3 of 20</div><div class="q-text">You want to export tables EMP and DEPT from the SCOTT schema, filtering EMP to only active employees (STATUS='A'). Which parameters do you use?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq3" value="a"> TABLES=SCOTT.EMP,SCOTT.DEPT and FILTER=STATUS='A'</label></li><li><label><input type="radio" name="fq3" value="b"> TABLES=SCOTT.EMP,SCOTT.DEPT and QUERY=SCOTT.EMP:"WHERE STATUS='A'"</label></li><li><label><input type="radio" name="fq3" value="c"> SCHEMAS=SCOTT and WHERE=STATUS='A'</label></li><li><label><input type="radio" name="fq3" value="d"> TABLES=SCOTT.EMP,DEPT and CONDITION="STATUS='A'"</label></li></ul></div>
+    <!-- Q4 -->
+    <div class="quiz-q"><div class="q-num">4 of 20</div><div class="q-text">After a Data Pump import, you notice orphaned tables named SYS_IMPORT_FULL_01 in the SYSTEM schema. What does this indicate?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq4" value="a"> The import completed successfully</label></li><li><label><input type="radio" name="fq4" value="b"> The import job failed or was killed before completing</label></li><li><label><input type="radio" name="fq4" value="c"> These are normal permanent job history tables</label></li><li><label><input type="radio" name="fq4" value="d"> The dump file was corrupt</label></li></ul></div>
+    <!-- Q5 -->
+    <div class="quiz-q"><div class="q-num">5 of 20</div><div class="q-text">Which REMAP parameter lets you move all objects from one tablespace to another during import?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq5" value="a"> REMAP_SCHEMA</label></li><li><label><input type="radio" name="fq5" value="b"> REMAP_DATAFILE</label></li><li><label><input type="radio" name="fq5" value="c"> REMAP_TABLESPACE</label></li><li><label><input type="radio" name="fq5" value="d"> REMAP_TABLE</label></li></ul></div>
+    <!-- Q6 -->
+    <div class="quiz-q"><div class="q-num">6 of 20</div><div class="q-text">You run a schema export and see: "ORA-39002: invalid operation. ORA-39070: Unable to open the log file." What is the most likely cause?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq6" value="a"> The schema doesn't exist</label></li><li><label><input type="radio" name="fq6" value="b"> The directory object exists but the OS directory path doesn't, or Oracle can't write to it</label></li><li><label><input type="radio" name="fq6" value="c"> The user doesn't have EXP_FULL_DATABASE</label></li><li><label><input type="radio" name="fq6" value="d"> The dump file already exists</label></li></ul></div>
+    <!-- Q7 -->
+    <div class="quiz-q"><div class="q-num">7 of 20</div><div class="q-text">What does EXIT do in Data Pump interactive mode?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq7" value="a"> Kills the job immediately</label></li><li><label><input type="radio" name="fq7" value="b"> Pauses the job and exits</label></li><li><label><input type="radio" name="fq7" value="c"> Detaches the client — the job continues running on the server</label></li><li><label><input type="radio" name="fq7" value="d"> Completes the current object and stops</label></li></ul></div>
+    <!-- Q8 -->
+    <div class="quiz-q"><div class="q-num">8 of 20</div><div class="q-text">To transport a tablespace between platforms with different endian formats, what additional step is required?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq8" value="a"> Nothing extra — Oracle handles endian differences automatically</label></li><li><label><input type="radio" name="fq8" value="b"> Convert the datafiles using RMAN CONVERT TABLESPACE</label></li><li><label><input type="radio" name="fq8" value="c"> Use COMPRESSION=ALL during the TTS export</label></li><li><label><input type="radio" name="fq8" value="d"> Set NLS_CHARACTERSET to match on both databases</label></li></ul></div>
+    <!-- Q9 -->
+    <div class="quiz-q"><div class="q-num">9 of 20</div><div class="q-text">You need to import 500GB of data between two Oracle databases on the same network, and there is no shared filesystem. What is the most efficient approach?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq9" value="a"> Full export then scp the dump to target and import</label></li><li><label><input type="radio" name="fq9" value="b"> Transportable Tablespaces with OS-level file copy</label></li><li><label><input type="radio" name="fq9" value="c"> NETWORK_LINK import</label></li><li><label><input type="radio" name="fq9" value="d"> Export CONTENT=DATA_ONLY then import</label></li></ul></div>
+    <!-- Q10 -->
+    <div class="quiz-q"><div class="q-num">10 of 20</div><div class="q-text">Which parameter generates a preview SQL script from a dump file without actually running the import?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq10" value="a"> PREVIEW=Y</label></li><li><label><input type="radio" name="fq10" value="b"> DRY_RUN=Y</label></li><li><label><input type="radio" name="fq10" value="c"> SQLFILE=directory:filename.sql</label></li><li><label><input type="radio" name="fq10" value="d"> SHOW_DDL=Y</label></li></ul></div>
+    <!-- Q11 -->
+    <div class="quiz-q"><div class="q-num">11 of 20</div><div class="q-text">FLASHBACK_TIME in an export is used to...</div><ul class="quiz-opts"><li><label><input type="radio" name="fq11" value="a"> Restore data to a previous time</label></li><li><label><input type="radio" name="fq11" value="b"> Export a consistent snapshot of data as it existed at a specific time</label></li><li><label><input type="radio" name="fq11" value="c"> Schedule the export to run at a future time</label></li><li><label><input type="radio" name="fq11" value="d"> Limit how long the export can run</label></li></ul></div>
+    <!-- Q12 -->
+    <div class="quiz-q"><div class="q-num">12 of 20</div><div class="q-text">You want to increase the parallel degree of a running export from 2 to 4 without stopping it. How?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq12" value="a"> Kill and re-run with PARALLEL=4</label></li><li><label><input type="radio" name="fq12" value="b"> Attach to the job and type PARALLEL=4 in interactive mode</label></li><li><label><input type="radio" name="fq12" value="c"> Run ALTER SYSTEM SET PARALLEL=4</label></li><li><label><input type="radio" name="fq12" value="d"> You cannot change parallel degree on a running job</label></li></ul></div>
+    <!-- Q13 -->
+    <div class="quiz-q"><div class="q-num">13 of 20</div><div class="q-text">What is the key difference between TABLE_EXISTS_ACTION=APPEND and TABLE_EXISTS_ACTION=REPLACE?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq13" value="a"> APPEND truncates first, REPLACE does not</label></li><li><label><input type="radio" name="fq13" value="b"> APPEND adds rows to existing data; REPLACE drops and recreates the table then inserts</label></li><li><label><input type="radio" name="fq13" value="c"> There is no difference — both add rows</label></li><li><label><input type="radio" name="fq13" value="d"> REPLACE requires the FORCE option</label></li></ul></div>
+    <!-- Q14 -->
+    <div class="quiz-q"><div class="q-num">14 of 20</div><div class="q-text">Which EXCLUDE value would you use to speed up an import by deferring index creation until after all data is loaded?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq14" value="a"> EXCLUDE=CONSTRAINT</label></li><li><label><input type="radio" name="fq14" value="b"> EXCLUDE=INDEX</label></li><li><label><input type="radio" name="fq14" value="c"> EXCLUDE=STATISTICS</label></li><li><label><input type="radio" name="fq14" value="d"> EXCLUDE=TRIGGER</label></li></ul></div>
+    <!-- Q15 -->
+    <div class="quiz-q"><div class="q-num">15 of 20</div><div class="q-text">What must be true for a tablespace to pass the self-containment check for TTS?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq15" value="a"> All datafiles must be smaller than 32GB</label></li><li><label><input type="radio" name="fq15" value="b"> No objects within it depend on objects in tablespaces not being transported</label></li><li><label><input type="radio" name="fq15" value="c"> It must use ASSM (Automatic Segment Space Management)</label></li><li><label><input type="radio" name="fq15" value="d"> It must have at least 10% free space</label></li></ul></div>
+    <!-- Q16 -->
+    <div class="quiz-q"><div class="q-num">16 of 20</div><div class="q-text">In what format does Data Pump write dump files?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq16" value="a"> Plain text SQL scripts</label></li><li><label><input type="radio" name="fq16" value="b"> Oracle proprietary binary format</label></li><li><label><input type="radio" name="fq16" value="c"> XML</label></li><li><label><input type="radio" name="fq16" value="d"> CSV with a DDL header</label></li></ul></div>
+    <!-- Q17 -->
+    <div class="quiz-q"><div class="q-num">17 of 20</div><div class="q-text">TRANSFORM=SEGMENT_ATTRIBUTES:N during import means...</div><ul class="quiz-opts"><li><label><input type="radio" name="fq17" value="a"> Compress all segments on import</label></li><li><label><input type="radio" name="fq17" value="b"> Do not carry over storage clauses — let Oracle use its defaults for the target</label></li><li><label><input type="radio" name="fq17" value="c"> Rename all segment names</label></li><li><label><input type="radio" name="fq17" value="d"> Convert segments to LOBs</label></li></ul></div>
+    <!-- Q18 -->
+    <div class="quiz-q"><div class="q-num">18 of 20</div><div class="q-text">How do you stop a Data Pump job so it can be restarted later (vs permanently killing it)?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq18" value="a"> KILL_JOB in interactive mode</label></li><li><label><input type="radio" name="fq18" value="b"> STOP_JOB in interactive mode</label></li><li><label><input type="radio" name="fq18" value="c"> Ctrl+C then Y when prompted</label></li><li><label><input type="radio" name="fq18" value="d"> DROP the master table</label></li></ul></div>
+    <!-- Q19 -->
+    <div class="quiz-q"><div class="q-num">19 of 20</div><div class="q-text">Which Data Pump feature introduced in Oracle 12c allows you to transport an entire database in one operation?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq19" value="a"> Full Database Transportable (TRANSPORTABLE=ALWAYS with FULL=Y)</label></li><li><label><input type="radio" name="fq19" value="b"> DATAPUMP_MIGRATE parameter</label></li><li><label><input type="radio" name="fq19" value="c"> FULL_TRANSPORT=Y</label></li><li><label><input type="radio" name="fq19" value="d"> MIGRATE_DATABASE=Y</label></li></ul></div>
+    <!-- Q20 -->
+    <div class="quiz-q"><div class="q-num">20 of 20</div><div class="q-text">A developer accidentally deleted 10,000 rows from a table at 2PM. Your last Data Pump export ran at midnight. Which combination of tools gives you the best chance of recovering the deleted rows (not just those from midnight)?</div><ul class="quiz-opts"><li><label><input type="radio" name="fq20" value="a"> Restore from Data Pump dump only</label></li><li><label><input type="radio" name="fq20" value="b"> Restore from Data Pump dump (for midnight snapshot) + Oracle Flashback or Redo Log Mining (for rows added between midnight and 2PM)</label></li><li><label><input type="radio" name="fq20" value="c"> Run another export to capture the state at 2PM</label></li><li><label><input type="radio" name="fq20" value="d"> Use RMAN restore only</label></li></ul></div>
+
+    <div style="margin-top:1.5rem;text-align:center">
+      <button class="btn btn-primary" onclick="scoreAssessment()">Submit &amp; Grade</button>
+    </div>
+    <div class="score-display" id="final-score"></div>
+  </div>
+</div>
+
+<!-- ======================== CHEATSHEET ======================== -->
+<div id="tab-cheatsheet" class="tab-content">
+  <div class="subtitle">QUICK REFERENCE</div>
+  <h2>Data Pump Cheatsheet</h2>
+  <p style="margin-bottom:1.5rem">Print this or keep it open in a second tab during operations.</p>
+
+  <div class="cheat-grid">
+    <div class="cheat-card">
+      <h3>Directory Setup</h3>
+      <div class="cheat-pre">mkdir -p /oracle/dp/dumps</div>
+      <div class="cheat-pre">CREATE OR REPLACE DIRECTORY dp_dir AS '/oracle/dp/dumps';</div>
+      <div class="cheat-pre">GRANT READ,WRITE ON DIRECTORY dp_dir TO username;</div>
+      <div class="cheat-pre">SELECT * FROM dba_directories;</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Export — Common Modes</h3>
+      <div class="cheat-pre">expdp sys/pw FULL=Y DIR=DP_DIR DUMPFILE=full_%U.dmp LOG=full.log PARALLEL=4</div>
+      <div class="cheat-pre">expdp sys/pw SCHEMAS=HR DIR=DP_DIR DUMPFILE=hr.dmp LOG=hr.log</div>
+      <div class="cheat-pre">expdp sys/pw TABLES=HR.EMP DIR=DP_DIR DUMPFILE=emp.dmp LOG=emp.log</div>
+      <div class="cheat-pre">expdp sys/pw TABLESPACES=USERS DIR=DP_DIR DUMPFILE=ts.dmp LOG=ts.log</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Import — Common Modes</h3>
+      <div class="cheat-pre">impdp sys/pw FULL=Y DIR=DP_DIR DUMPFILE=full_%U.dmp LOG=full_imp.log</div>
+      <div class="cheat-pre">impdp sys/pw SCHEMAS=HR REMAP_SCHEMA=HR:HR_DEV DIR=DP_DIR DUMPFILE=hr.dmp LOG=imp.log</div>
+      <div class="cheat-pre">impdp sys/pw TABLES=HR.EMP TABLE_EXISTS_ACTION=APPEND DIR=DP_DIR DUMPFILE=emp.dmp LOG=imp.log</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Remap Parameters</h3>
+      <div class="cheat-row"><span class="cheat-key">REMAP_SCHEMA</span><span class="cheat-val">source:target — rename schema</span></div>
+      <div class="cheat-row"><span class="cheat-key">REMAP_TABLESPACE</span><span class="cheat-val">old_ts:new_ts — move to different TS</span></div>
+      <div class="cheat-row"><span class="cheat-key">REMAP_TABLE</span><span class="cheat-val">schema.old:new — rename table</span></div>
+      <div class="cheat-row"><span class="cheat-key">REMAP_DATAFILE</span><span class="cheat-val">old_path:new_path — for TTS</span></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>TABLE_EXISTS_ACTION</h3>
+      <div class="cheat-row"><span class="cheat-key">SKIP</span><span class="cheat-val">Skip table (default)</span></div>
+      <div class="cheat-row"><span class="cheat-key">APPEND</span><span class="cheat-val">Add rows to existing table</span></div>
+      <div class="cheat-row"><span class="cheat-key">TRUNCATE</span><span class="cheat-val">Clear then reload data</span></div>
+      <div class="cheat-row"><span class="cheat-key">REPLACE</span><span class="cheat-val">Drop + recreate + load</span></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>CONTENT Values</h3>
+      <div class="cheat-row"><span class="cheat-key">ALL</span><span class="cheat-val">Data + metadata (default)</span></div>
+      <div class="cheat-row"><span class="cheat-key">DATA_ONLY</span><span class="cheat-val">Rows only, no DDL</span></div>
+      <div class="cheat-row"><span class="cheat-key">METADATA_ONLY</span><span class="cheat-val">DDL only, no rows</span></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>INCLUDE / EXCLUDE Examples</h3>
+      <div class="cheat-pre">EXCLUDE=INDEX,CONSTRAINT,STATISTICS</div>
+      <div class="cheat-pre">EXCLUDE=TABLE:"= 'AUDIT_LOG'"</div>
+      <div class="cheat-pre">INCLUDE=TABLE:"LIKE 'EMP%'"</div>
+      <div class="cheat-pre">EXCLUDE=GRANT</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Performance Options</h3>
+      <div class="cheat-row"><span class="cheat-key">PARALLEL=N</span><span class="cheat-val">Use N worker processes</span></div>
+      <div class="cheat-row"><span class="cheat-key">COMPRESSION=ALL</span><span class="cheat-val">Compress data+metadata</span></div>
+      <div class="cheat-row"><span class="cheat-key">COMPRESSION=METADATA_ONLY</span><span class="cheat-val">Compress metadata only (free)</span></div>
+      <div class="cheat-row"><span class="cheat-key">ESTIMATE_ONLY=Y</span><span class="cheat-val">Size estimate, no export</span></div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Encryption</h3>
+      <div class="cheat-pre">ENCRYPTION=ALL ENCRYPTION_PASSWORD=Pass123 ENCRYPTION_ALGORITHM=AES256</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:.4rem">Same ENCRYPTION_PASSWORD needed on import.</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Flashback (Consistent Export)</h3>
+      <div class="cheat-pre">FLASHBACK_TIME="TO_TIMESTAMP('2024-01-15 08:00:00','YYYY-MM-DD HH24:MI:SS')"</div>
+      <div class="cheat-pre">FLASHBACK_SCN=1234567</div>
+      <div class="cheat-pre">-- Get SCN: SELECT current_scn FROM v$database;</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Monitoring</h3>
+      <div class="cheat-pre">SELECT job_name,operation,state,degree FROM dba_datapump_jobs;</div>
+      <div class="cheat-pre">SELECT sofar,totalwork,ROUND(sofar/totalwork*100,2) pct FROM v$session_longops WHERE opname LIKE '%Data Pump%';</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Interactive Mode Commands</h3>
+      <div class="cheat-row"><span class="cheat-key">STATUS</span><span class="cheat-val">Show job progress</span></div>
+      <div class="cheat-row"><span class="cheat-key">PARALLEL=N</span><span class="cheat-val">Adjust workers live</span></div>
+      <div class="cheat-row"><span class="cheat-key">STOP_JOB</span><span class="cheat-val">Pause (restartable)</span></div>
+      <div class="cheat-row"><span class="cheat-key">KILL_JOB</span><span class="cheat-val">Kill permanently</span></div>
+      <div class="cheat-row"><span class="cheat-key">START_JOB</span><span class="cheat-val">Resume stopped job</span></div>
+      <div class="cheat-row"><span class="cheat-key">EXIT</span><span class="cheat-val">Detach (job continues)</span></div>
+      <div class="cheat-pre">-- Attach: expdp sys/pw@DB ATTACH=JOB_NAME</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Transportable Tablespace — Quick Steps</h3>
+      <div style="font-size:12.5px;color:var(--text2);line-height:1.9">
+        1. <code>EXEC DBMS_TTS.TRANSPORT_SET_CHECK('TS_NAME',TRUE);</code><br>
+        2. <code>SELECT * FROM transport_set_violations;</code><br>
+        3. <code>ALTER TABLESPACE ts_name READ ONLY;</code><br>
+        4. <code>expdp ... TRANSPORT_TABLESPACES=ts_name</code><br>
+        5. Copy .dbf files + .dmp file to target<br>
+        6. <code>impdp ... TRANSPORT_DATAFILES='/path/file.dbf'</code><br>
+        7. <code>ALTER TABLESPACE ts_name READ WRITE;</code> (source)
+      </div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Network Mode (No Dumpfile)</h3>
+      <div class="cheat-pre">-- Create DB link first:
+CREATE DATABASE LINK src_link CONNECT TO user IDENTIFIED BY pw USING 'SRC_DB';</div>
+      <div class="cheat-pre">impdp sys/pw@TARGET SCHEMAS=HR NETWORK_LINK=SRC_LINK REMAP_SCHEMA=HR:HR_DEV DIRECTORY=DP_DIR LOGFILE=net.log</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>SQLFILE — DDL Preview</h3>
+      <div class="cheat-pre">impdp sys/pw SCHEMAS=HR SQLFILE=DP_DIR:preview.sql DIRECTORY=DP_DIR DUMPFILE=hr.dmp</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:.4rem">No objects created — generates SQL file only.</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Clean Up Orphaned Jobs</h3>
+      <div class="cheat-pre">-- Find orphaned master tables
+SELECT object_name FROM dba_objects
+WHERE object_name LIKE 'SYS_EXPORT%'
+   OR object_name LIKE 'SYS_IMPORT%';</div>
+      <div class="cheat-pre">DROP TABLE system.SYS_EXPORT_SCHEMA_01 PURGE;</div>
+    </div>
+
+    <div class="cheat-card">
+      <h3>Common Errors &amp; Fixes</h3>
+      <div style="font-size:12.5px;line-height:1.9;color:var(--text2)">
+        <span style="color:var(--red)">ORA-31640</span> — Directory path doesn't exist or not writable<br>
+        <span style="color:var(--red)">ORA-39006</span> — Invalid mode or parameter combination<br>
+        <span style="color:var(--red)">ORA-39083</span> — Object failed to create (check log for detail)<br>
+        <span style="color:var(--red)">ORA-39097</span> — Data Pump job failed — see log file<br>
+        <span style="color:var(--red)">ORA-04063</span> — Invalid object during import — use EXCLUDE<br>
+        <span style="color:var(--orange)">Tip:</span> Always read the full log file — the real error is usually several lines above the final "ORA-" line.
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function checkAnswer(btn, name, correct, explanation) {
+  var selected = document.querySelector('input[name="'+name+'"]:checked');
+  var fb = btn.closest('.quiz-q').querySelector('.quiz-feedback');
+  if (!selected) { fb.style.display='block'; fb.className='quiz-feedback wrong'; fb.textContent='Please select an answer first.'; return; }
+  fb.style.display = 'block';
+  if (selected.value === correct) {
+    fb.className = 'quiz-feedback correct';
+    fb.textContent = '✓ Correct! ' + explanation;
+  } else {
+    fb.className = 'quiz-feedback wrong';
+    fb.textContent = '✗ Incorrect. ' + explanation;
+  }
+  btn.disabled = true;
+  document.querySelectorAll('input[name="'+name+'"]').forEach(r => r.disabled = true);
+}
+
+var finalAnswers = {fq1:'b',fq2:'b',fq3:'b',fq4:'b',fq5:'c',fq6:'b',fq7:'c',fq8:'b',fq9:'b',fq10:'c',fq11:'b',fq12:'b',fq13:'b',fq14:'b',fq15:'b',fq16:'b',fq17:'b',fq18:'b',fq19:'a',fq20:'b'};
+
+function scoreAssessment() {
+  var score = 0; var total = 20;
+  for (var q in finalAnswers) {
+    var sel = document.querySelector('input[name="'+q+'"]:checked');
+    if (sel && sel.value === finalAnswers[q]) score++;
+  }
+  var pct = Math.round(score/total*100);
+  var sd = document.getElementById('final-score');
+  sd.style.display = 'block';
+  sd.innerHTML = '<div class="score-num">' + pct + '%</div><p>' + score + ' / ' + total + ' correct — ' + (pct >= 75 ? '✓ PASSED! Well done.' : '✗ Not quite — review the modules and try again.') + '</p>';
+  document.querySelector('#final-assessment button.btn-primary').disabled = true;
+  sd.style.borderColor = pct >= 75 ? 'var(--green)' : 'var(--red)';
+  sd.querySelector('.score-num').style.color = pct >= 75 ? 'var(--green)' : 'var(--red)';
+}
+</script>
+</body>
+</html>
